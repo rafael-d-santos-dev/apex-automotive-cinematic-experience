@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ApexLogo } from './ApexLogo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -339,7 +340,10 @@ export function CinematicFooter() {
         </p>
 
         <div className="mt-10 md:mt-14 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center md:justify-between gap-2 text-center md:text-left font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#9CA3AF]">
-          <span>APEX R-01</span>
+          <span className="inline-flex items-center gap-2 text-[#F4F5F7]">
+            <ApexLogo variant="full" decorative className="h-3.5 w-auto" />
+            <span className="text-[#9CA3AF]">R-01</span>
+          </span>
           <span>FICTIONAL AUTOMOTIVE CONCEPT</span>
           <span>DESIGN &amp; DEVELOPMENT — PORTFOLIO PROJECT</span>
         </div>

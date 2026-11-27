@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
+import { ApexLogo } from './ApexLogo';
 
 type SectionId = 'hero' | 'design' | 'engineering' | 'performance' | 'reveal';
 
@@ -154,14 +155,18 @@ export function TopBar() {
         className="h-12 md:h-14 px-5 md:px-12 flex items-center justify-between gap-4 bg-gradient-to-b from-[#050507]/85 via-[#050507]/45 to-transparent"
         aria-label="Campaign navigation"
       >
-        {/* Left: APEX R-01 Wordmark linking to Hero */}
+        {/* Left: APEX R-01 Brand Lockup linking to Hero */}
         <a
           href="#hero"
           onClick={(e) => navigateToSection(e, 'hero')}
+          aria-label="APEX R-01 — Return to top"
           aria-current={activeSection === 'hero' ? 'location' : undefined}
-          className="font-display text-lg md:text-xl font-bold tracking-[0.16em] text-[#F4F5F7] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A]"
+          className="inline-flex items-center gap-2 md:gap-2.5 text-[#F4F5F7] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A]"
         >
-          APEX R-01
+          <ApexLogo variant="full" decorative className="h-[18px] md:h-[20px] w-auto" />
+          <span className="font-mono text-[10px] md:text-[11px] font-medium tracking-[0.18em] text-[#9CA3AF]">
+            R-01
+          </span>
         </a>
 
         {/* Right: Desktop understated section navigation */}
@@ -244,6 +249,17 @@ export function TopBar() {
               </a>
             );
           })}
+          <div className="mt-2 pt-3 pb-2 border-t border-white/10 flex items-center justify-between text-[#F4F5F7]">
+            <div className="inline-flex items-center gap-2.5">
+              <ApexLogo variant="mark" decorative className="h-3.5 w-auto" />
+              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#9CA3AF]">
+                APEX R-01
+              </span>
+            </div>
+            <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-[#6B7280]">
+              CONCEPT
+            </span>
+          </div>
         </nav>
       )}
     </div>

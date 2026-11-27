@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DESKTOP_FRAMES, MOBILE_FRAMES } from '../data/sequenceConfig';
+import { ApexLogo } from './ApexLogo';
 import {
   ProgressiveSequenceLoader,
   ViewportProfile,
@@ -273,6 +274,7 @@ export function CinematicHero() {
             role={hasError ? 'img' : undefined}
             aria-label="APEX R-01 dark architectural studio backdrop"
           >
+            <ApexLogo variant="mark" decorative className="h-7 w-auto mb-5 opacity-90" />
             <div className="w-40 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent mb-6" />
             <p className="font-display text-3xl md:text-5xl font-bold tracking-[0.16em] text-[#F4F5F7]">
               APEX R-01
