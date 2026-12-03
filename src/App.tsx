@@ -5,15 +5,22 @@ import { EngineeringSection } from './components/EngineeringSection';
 import { PerformanceSection } from './components/PerformanceSection';
 import { FinalRevealSection } from './components/FinalRevealSection';
 import { CinematicFooter } from './components/CinematicFooter';
+import { FlythroughChapter } from './components/FlythroughChapter';
 
 export default function App() {
   return (
     <>
       <TopBar />
       <CinematicHero />
-      <DesignSection />
-      <EngineeringSection />
-      <PerformanceSection />
+      <FlythroughChapter>
+        <DesignSection />
+      </FlythroughChapter>
+      <FlythroughChapter>
+        <EngineeringSection />
+      </FlythroughChapter>
+      <FlythroughChapter>
+        <PerformanceSection />
+      </FlythroughChapter>
       <FinalRevealSection />
       <CinematicFooter />
     </>

@@ -37,7 +37,7 @@ export function FinalRevealSection() {
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
-        gsap.set(vehicleWrap, { opacity: 1, y: 0 });
+        gsap.set(vehicleWrap, { opacity: 1, y: 0, clipPath: 'none' });
         gsap.set(redGlow, { opacity: 1 });
         gsap.set(copy, { opacity: 1, y: 0 });
         return;
@@ -45,57 +45,72 @@ export function FinalRevealSection() {
 
       const mm = gsap.matchMedia();
 
-      const setupReveal = (startOpacity: number) => {
-        gsap.set(vehicleWrap, { opacity: startOpacity, y: 12 });
-        gsap.set(redGlow, { opacity: 0.15 });
-        gsap.set(copy, { y: 14 });
+      const setupReveal = (isDesktop: boolean) => {
+        const startClip = isDesktop
+          ? 'circle(0% at 74% 48%)'
+          : 'inset(0% 0% 0% 100%)';
+        const endClip = isDesktop
+          ? 'circle(115% at 74% 48%)'
+          : 'inset(0% 0% 0% 0%)';
+
+        gsap.set(vehicleWrap, {
+          opacity: isDesktop ? 0.14 : 0.2,
+          y: isDesktop ? 12 : 8,
+          clipPath: startClip,
+        });
+        gsap.set(redGlow, { opacity: 0.1 });
+        gsap.set(copy, { opacity: 0.15, y: 12 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: 'top 82%',
-            end: 'bottom bottom',
-            scrub: 0.6,
+            start: 'top 78%',
+            once: true,
             invalidateOnRefresh: true,
           },
         });
 
         tl.to(
-          redGlow,
+          vehicleWrap,
           {
+            clipPath: endClip,
             opacity: 1,
-            ease: 'none',
-            duration: 0.55,
+            y: 0,
+            duration: isDesktop ? 1.25 : 0.9,
+            ease: 'power3.out',
+            onComplete: () => {
+              gsap.set(vehicleWrap, { clipPath: 'none' });
+            },
           },
           0
         )
           .to(
-            vehicleWrap,
+            redGlow,
             {
               opacity: 1,
-              y: 0,
-              ease: 'none',
-              duration: 0.78,
+              duration: isDesktop ? 1.05 : 0.8,
+              ease: 'power2.out',
             },
-            0.08
+            0.14
           )
           .to(
             copy,
             {
+              opacity: 1,
               y: 0,
-              ease: 'none',
-              duration: 0.5,
+              duration: isDesktop ? 0.85 : 0.7,
+              ease: 'power3.out',
             },
-            0.08
+            0.1
           );
       };
 
       mm.add('(min-width: 768px)', () => {
-        setupReveal(0.2);
+        setupReveal(true);
       });
 
       mm.add('(max-width: 767px)', () => {
-        setupReveal(0.24);
+        setupReveal(false);
       });
 
       return () => {
@@ -173,7 +188,7 @@ export function FinalRevealSection() {
           <div className="relative w-full aspect-[4/3] md:aspect-[16/11] overflow-hidden bg-[#050507]">
             <div
               ref={vehicleWrapRef}
-              className="absolute inset-0 will-change-[transform,opacity]"
+              className="absolute inset-0 will-change-[transform,opacity,clip-path]"
             >
               {!imgFailed ? (
                 <img
