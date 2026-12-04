@@ -4,11 +4,17 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+export type FlythroughMode = 'chapter' | 'entry' | 'finale';
+
 interface FlythroughChapterProps {
   children: ReactNode;
+  mode?: FlythroughMode;
 }
 
-export function FlythroughChapter({ children }: FlythroughChapterProps) {
+export function FlythroughChapter({
+  children,
+  mode = 'chapter',
+}: FlythroughChapterProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +35,9 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
     const plane = planeRef.current;
     if (!outer || !plane) return;
 
+    const isEntry = mode === 'entry';
+    const isFinale = mode === 'finale';
+
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
         gsap.set(plane, {
@@ -44,15 +53,16 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
 
       const mm = gsap.matchMedia();
 
-      // Desktop (>= 768px): restrained 3-stage 2.5D depth corridor (approach -> focal dwell -> exit)
+      // Desktop (>= 768px): restrained 2.5D depth corridor
+      // chapter: approach -> plateau -> exit; entry: flat Hero handoff -> plateau -> exit; finale: approach -> extended plateau
       mm.add('(min-width: 768px)', () => {
         gsap.set(plane, {
-          scale: 0.94,
-          rotateX: 4,
+          scale: isEntry ? 1 : 0.965,
+          rotateX: isEntry ? 0 : 2.2,
           x: 0,
           y: 0,
-          opacity: 0.72,
-          transformOrigin: '50% 0%',
+          opacity: isEntry ? 1 : 0.88,
+          transformOrigin: '50% 50%',
         });
 
         const tl = gsap.timeline({
@@ -60,31 +70,32 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
             trigger: outer,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.45,
+            scrub: 0.5,
             invalidateOnRefresh: true,
           },
         });
 
-        // A — Approach (0.00 -> 0.30)
-        tl.fromTo(
-          plane,
-          {
-            scale: 0.94,
-            rotateX: 4,
-            opacity: 0.72,
-          },
-          {
-            scale: 1,
-            rotateX: 0,
-            opacity: 1,
-            duration: 0.3,
-            ease: 'power1.out',
-          },
-          0
-        )
-          // B — Focal Dwell (0.30 -> 0.70): held flat at scale 1, rotateX 0, opacity 1
-          // C — Exit (0.70 -> 1.00)
-          .fromTo(
+        if (isFinale) {
+          // A — Approach (0.00 -> 0.22) -> B — Extended Neutral Reading Plateau (0.22 -> 1.00), no exit tilt
+          tl.fromTo(
+            plane,
+            {
+              scale: 0.965,
+              rotateX: 2.2,
+              opacity: 0.88,
+            },
+            {
+              scale: 1,
+              rotateX: 0,
+              opacity: 1,
+              duration: 0.22,
+              ease: 'power2.out',
+            },
+            0
+          ).to({}, { duration: 0.78 }, 0.22);
+        } else if (isEntry) {
+          // A+B — Flat Hero handoff & Neutral Plateau (0.00 -> 0.80) -> C — Exit toward Engineering (0.80 -> 1.00)
+          tl.to({}, { duration: 0.8 }, 0).fromTo(
             plane,
             {
               scale: 1,
@@ -92,15 +103,53 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
               opacity: 1,
             },
             {
-              scale: 0.95,
-              rotateX: -3.5,
-              opacity: 0.65,
-              duration: 0.3,
-              ease: 'power1.in',
+              scale: 0.97,
+              rotateX: -1.8,
+              opacity: 0.86,
+              duration: 0.2,
+              ease: 'power2.in',
               immediateRender: false,
             },
-            0.7
+            0.8
           );
+        } else {
+          // A — Approach (0.00 -> 0.20)
+          tl.fromTo(
+            plane,
+            {
+              scale: 0.965,
+              rotateX: 2.2,
+              opacity: 0.88,
+            },
+            {
+              scale: 1,
+              rotateX: 0,
+              opacity: 1,
+              duration: 0.2,
+              ease: 'power2.out',
+            },
+            0
+          )
+            // B — Neutral Reading Plateau (0.20 -> 0.80): held flat at scale 1, rotateX 0, opacity 1
+            // C — Exit (0.80 -> 1.00)
+            .fromTo(
+              plane,
+              {
+                scale: 1,
+                rotateX: 0,
+                opacity: 1,
+              },
+              {
+                scale: 0.97,
+                rotateX: -1.8,
+                opacity: 0.86,
+                duration: 0.2,
+                ease: 'power2.in',
+                immediateRender: false,
+              },
+              0.8
+            );
+        }
 
         return () => {
           gsap.set(plane, {
@@ -109,20 +158,20 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
             x: 0,
             y: 0,
             opacity: 1,
-            transformOrigin: '50% 0%',
+            transformOrigin: '50% 50%',
           });
         };
       });
 
-      // Mobile (< 768px): 2D compositor-only scale and opacity without perspective tilt
+      // Mobile (< 768px): subtle scale-only transitions without rotateX, perspective, or opacity fade
       mm.add('(max-width: 767px)', () => {
         gsap.set(plane, {
-          scale: 0.965,
+          scale: isEntry ? 1 : 0.982,
           rotateX: 0,
           x: 0,
           y: 0,
-          opacity: 0.82,
-          transformOrigin: '50% 0%',
+          opacity: 1,
+          transformOrigin: '50% 50%',
         });
 
         const tl = gsap.timeline({
@@ -135,38 +184,65 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
           },
         });
 
-        // A — Approach (0.00 -> 0.28)
-        tl.fromTo(
-          plane,
-          {
-            scale: 0.965,
-            opacity: 0.82,
-          },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 0.28,
-            ease: 'power1.out',
-          },
-          0
-        )
-          // B — Focal Dwell (0.28 -> 0.72): held flat at scale 1, opacity 1
-          // C — Exit (0.72 -> 1.00)
-          .fromTo(
+        if (isFinale) {
+          // A — Approach (0.00 -> 0.20) -> B — Extended Neutral Plateau (0.20 -> 1.00), no exit drop
+          tl.fromTo(
+            plane,
+            {
+              scale: 0.982,
+            },
+            {
+              scale: 1,
+              duration: 0.2,
+              ease: 'power2.out',
+            },
+            0
+          ).to({}, { duration: 0.8 }, 0.2);
+        } else if (isEntry) {
+          // A+B — Flat Hero handoff & Neutral Plateau (0.00 -> 0.82) -> C — Exit toward Engineering (0.82 -> 1.00)
+          tl.to({}, { duration: 0.82 }, 0).fromTo(
             plane,
             {
               scale: 1,
-              opacity: 1,
             },
             {
-              scale: 0.975,
-              opacity: 0.82,
-              duration: 0.28,
-              ease: 'power1.in',
+              scale: 0.985,
+              duration: 0.18,
+              ease: 'power2.in',
               immediateRender: false,
             },
-            0.72
+            0.82
           );
+        } else {
+          // A — Approach (0.00 -> 0.18)
+          tl.fromTo(
+            plane,
+            {
+              scale: 0.982,
+            },
+            {
+              scale: 1,
+              duration: 0.18,
+              ease: 'power2.out',
+            },
+            0
+          )
+            // B — Neutral Reading Plateau (0.18 -> 0.82): held flat at scale 1, opacity 1
+            // C — Exit (0.82 -> 1.00)
+            .fromTo(
+              plane,
+              {
+                scale: 1,
+              },
+              {
+                scale: 0.985,
+                duration: 0.18,
+                ease: 'power2.in',
+                immediateRender: false,
+              },
+              0.82
+            );
+        }
 
         return () => {
           gsap.set(plane, {
@@ -175,7 +251,7 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
             x: 0,
             y: 0,
             opacity: 1,
-            transformOrigin: '50% 0%',
+            transformOrigin: '50% 50%',
           });
         };
       });
@@ -186,7 +262,7 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
     }, outerRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, mode]);
 
   return (
     <div
@@ -196,7 +272,7 @@ export function FlythroughChapter({ children }: FlythroughChapterProps) {
       <div
         ref={planeRef}
         className={`relative w-full ${
-          prefersReducedMotion ? '' : 'will-change-[transform,opacity]'
+          prefersReducedMotion ? '' : 'will-change-transform md:will-change-[transform,opacity]'
         }`}
       >
         {children}

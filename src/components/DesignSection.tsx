@@ -66,102 +66,124 @@ export function DesignSection() {
           strokeDashoffset: 0,
           opacity: 1,
         });
-        gsap.set(imageWrap, { clipPath: 'inset(0% 0% 0% 0%)' });
-        gsap.set(stageGroup, { x: 0, scale: 1 });
+        gsap.set(imageWrap, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 });
+        gsap.set(stageGroup, { x: 0, y: 0, scale: 1 });
         gsap.set(copy, { y: 0, opacity: 1 });
         return;
       }
 
-      gsap.set(roofPath, {
-        strokeDasharray: roofLen,
-        strokeDashoffset: roofLen,
-      });
-      gsap.set(shoulderPath, {
-        strokeDasharray: shoulderLen,
-        strokeDashoffset: shoulderLen,
-      });
-      gsap.set(rearLightPath, {
-        strokeDasharray: rearLen,
-        strokeDashoffset: rearLen,
-        opacity: 0.45,
-      });
-      gsap.set(imageWrap, {
-        clipPath: 'inset(0% 100% 0% 0%)',
-      });
-      gsap.set(stageGroup, {
-        x: 24,
-        scale: 1.03,
-      });
-      gsap.set(copy, {
-        y: 12,
-      });
+      const mm = gsap.matchMedia();
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 82%',
-          end: 'bottom bottom',
-          scrub: 0.55,
-          invalidateOnRefresh: true,
-        },
-      });
+      const buildTimeline = (isDesktop: boolean) => {
+        gsap.set(roofPath, {
+          strokeDasharray: roofLen,
+          strokeDashoffset: roofLen,
+        });
+        gsap.set(shoulderPath, {
+          strokeDasharray: shoulderLen,
+          strokeDashoffset: shoulderLen,
+        });
+        gsap.set(rearLightPath, {
+          strokeDasharray: rearLen,
+          strokeDashoffset: rearLen,
+          opacity: 0.45,
+        });
+        gsap.set(imageWrap, {
+          clipPath: isDesktop ? 'inset(0% 5% 0% 0%)' : 'inset(0% 4% 0% 0%)',
+          opacity: isDesktop ? 0.5 : 0.58,
+        });
+        gsap.set(stageGroup, {
+          x: isDesktop ? 10 : 0,
+          y: isDesktop ? 12 : 8,
+          scale: isDesktop ? 1.015 : 1.01,
+        });
+        gsap.set(copy, {
+          y: isDesktop ? 14 : 10,
+          opacity: 0.72,
+        });
 
-      tl.to(
-        roofPath,
-        {
-          strokeDashoffset: 0,
-          ease: 'none',
-          duration: 0.45,
-        },
-        0
-      )
-        .to(
-          shoulderPath,
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom 86%',
+            scrub: isDesktop ? 0.55 : 0.4,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        tl.to(
+          roofPath,
           {
             strokeDashoffset: 0,
             ease: 'none',
             duration: 0.48,
           },
-          0.06
+          0.08
         )
-        .to(
-          imageWrap,
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            duration: 0.55,
-          },
-          0.22
-        )
-        .to(
-          stageGroup,
-          {
-            x: 0,
-            scale: 1,
-            ease: 'none',
-            duration: 0.78,
-          },
-          0.12
-        )
-        .to(
-          rearLightPath,
-          {
-            strokeDashoffset: 0,
-            opacity: 1,
-            ease: 'none',
-            duration: 0.36,
-          },
-          0.54
-        )
-        .to(
-          copy,
-          {
-            y: 0,
-            ease: 'none',
-            duration: 0.45,
-          },
-          0.1
-        );
+          .to(
+            shoulderPath,
+            {
+              strokeDashoffset: 0,
+              ease: 'none',
+              duration: 0.48,
+            },
+            0.14
+          )
+          .to(
+            imageWrap,
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              opacity: 1,
+              ease: 'none',
+              duration: 0.56,
+            },
+            0.04
+          )
+          .to(
+            stageGroup,
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              duration: 0.68,
+            },
+            0.04
+          )
+          .to(
+            rearLightPath,
+            {
+              strokeDashoffset: 0,
+              opacity: 1,
+              ease: 'none',
+              duration: 0.34,
+            },
+            0.54
+          )
+          .to(
+            copy,
+            {
+              y: 0,
+              opacity: 1,
+              ease: 'none',
+              duration: 0.45,
+            },
+            0.04
+          );
+      };
+
+      mm.add('(min-width: 768px)', () => {
+        buildTimeline(true);
+      });
+
+      mm.add('(max-width: 767px)', () => {
+        buildTimeline(false);
+      });
+
+      return () => {
+        mm.revert();
+      };
     }, sectionRef);
 
     return () => ctx.revert();
@@ -172,60 +194,76 @@ export function DesignSection() {
       id="design"
       ref={sectionRef}
       aria-labelledby="design-heading"
-      className="relative w-full overflow-hidden bg-[#050507] text-[#F4F5F7] py-14 md:py-24 lg:py-32"
+      className="apex-section pt-8 md:pt-14 lg:pt-16"
     >
-      {/* Subtle architectural surface transition from Hero #050507 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
-      />
-
-      <div className="relative mx-auto w-full max-w-[1440px] px-5 md:px-12 flex flex-col-reverse md:flex-row md:items-center gap-6 md:gap-8">
-        {/* Left Editorial Column (Desktop) / Lower Column (Mobile) */}
+      <div className="apex-shell flex flex-col md:flex-row md:items-center gap-8 md:gap-10 lg:gap-14">
+        {/* Left Editorial Column (Desktop) / Upper Column (Mobile) */}
         <div
           ref={copyRef}
-          className="relative z-20 w-full md:w-[30%] lg:w-[28%] shrink-0 will-change-transform"
+          className="relative z-20 w-full md:w-[40%] lg:w-[33%] xl:w-[31%] shrink-0 will-change-transform"
         >
-          <p className="text-xs font-medium tracking-[0.16em] text-[#9CA3AF]">
+          <p className="apex-eyebrow">
             01 · DESIGN
           </p>
 
           <h2
             id="design-heading"
-            className="mt-2.5 font-display font-bold tracking-[0.02em] text-[#F4F5F7] leading-[0.95] text-balance"
-            style={{ fontSize: 'clamp(2.15rem, 3.6vw, 3.5rem)' }}
+            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.25rem] lg:text-[2.95rem] xl:text-[3.5rem]"
           >
             Sculpted for Unbroken Air
           </h2>
 
-          {/* Discreet unboxed contour micro-labels */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] tracking-[0.06em] text-[#9CA3AF]">
-            <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span
-                aria-hidden="true"
-                className="inline-block w-3.5 h-px bg-[#F4F5F7]/75"
-              />
-              Roof Arc
-            </span>
-            <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span
-                aria-hidden="true"
-                className="inline-block w-3.5 h-px bg-[#9CA3AF]/80"
-              />
-              Shoulder Line
-            </span>
-            <span className="inline-flex items-center gap-2 whitespace-nowrap text-[#F4F5F7]">
-              <span
-                aria-hidden="true"
-                className="inline-block w-3.5 h-[1.5px] bg-[#D91E2A]"
-              />
-              Rear Signature
-            </span>
-          </div>
+          <p className="mt-4 max-w-[38ch] text-sm sm:text-[15px] lg:text-base leading-[1.6] text-[#D1D5DB]">
+            Low-hood proportions and a recessed cabin guide the eye across smooth
+            surface transitions, tying the roof arc and continuous shoulder line
+            into a single crimson rear light blade.
+          </p>
+
+          {/* Connected SVG contour annotations */}
+          <dl className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5 max-w-[38ch]">
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.1em] uppercase text-[#F4F5F7] whitespace-nowrap shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-3.5 h-[1.5px] bg-[#F4F5F7]/85"
+                />
+                Roof Arc
+              </dt>
+              <dd className="text-xs text-[#9CA3AF] text-right">
+                Recessed canopy sweep
+              </dd>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.1em] uppercase text-[#D1D5DB] whitespace-nowrap shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-3.5 h-[1.5px] bg-[#9CA3AF]/85"
+                />
+                Shoulder Line
+              </dt>
+              <dd className="text-xs text-[#9CA3AF] text-right">
+                Continuous flank crease
+              </dd>
+            </div>
+
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.1em] uppercase text-[#F4F5F7] whitespace-nowrap shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-3.5 h-[2px] bg-[#D91E2A]"
+                />
+                Rear Signature
+              </dt>
+              <dd className="text-xs text-[#9CA3AF] text-right">
+                Crimson rear light blade
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        {/* Right Vehicle & SVG Contour Stage (Desktop) / Upper Visual (Mobile) */}
-        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[72%] lg:w-[74%] md:-mr-12 lg:-mr-20">
+        {/* Right Vehicle & SVG Contour Stage (Desktop) / Lower Visual (Mobile) */}
+        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[60%] lg:w-[67%] xl:w-[69%] md:-mr-12 lg:-mr-16">
           <div
             ref={stageGroupRef}
             className="relative w-full aspect-[1376/768] will-change-transform"
@@ -233,35 +271,40 @@ export function DesignSection() {
             {/* Vehicle Plate Reveal Layer */}
             <div
               ref={imageWrapRef}
-              className="absolute inset-0 will-change-[clip-path]"
+              className="absolute inset-0 will-change-[clip-path,opacity]"
             >
-              {!imgFailed ? (
-                <img
-                  src={MASTER_PLATE_URL}
-                  alt="APEX R-01 three-quarter studio view showing the recessed cabin, low hood, continuous shoulder line, and narrow red rear light blade"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setImgFailed(true)}
-                  className="w-full h-full object-fill select-none block"
-                />
-              ) : (
-                <div
-                  role="img"
-                  aria-label="APEX R-01 dark graphite studio silhouette fallback"
-                  className="w-full h-full bg-[radial-gradient(ellipse_at_55%_48%,rgba(56,62,74,0.35),#0B0C0F_68%,#050507)]"
-                />
-              )}
+              {/* Soft outer studio feathering into StudioAtmosphere without crossing into the editorial text column */}
+              <div className="w-full h-full [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.75)_4%,black_10%,black_93%,rgba(0,0,0,0.55)_97.5%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.75)_4%,black_10%,black_93%,rgba(0,0,0,0.55)_97.5%,transparent_100%)] md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.45)_5%,rgba(0,0,0,0.85)_10%,black_15%,black_92%,rgba(0,0,0,0.55)_97.5%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.45)_5%,rgba(0,0,0,0.85)_10%,black_15%,black_92%,rgba(0,0,0,0.55)_97.5%,transparent_100%)]">
+                <div className="relative w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.58)_7%,black_16%,black_86%,rgba(0,0,0,0.55)_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.58)_7%,black_16%,black_86%,rgba(0,0,0,0.55)_95%,transparent_100%)]">
+                  {!imgFailed ? (
+                    <img
+                      src={MASTER_PLATE_URL}
+                      alt="APEX R-01 three-quarter studio view showing the recessed cabin, low hood, continuous shoulder line, and narrow red rear light blade"
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => setImgFailed(true)}
+                      className="w-full h-full object-fill select-none block"
+                    />
+                  ) : (
+                    <div
+                      role="img"
+                      aria-label="APEX R-01 dark graphite studio silhouette fallback"
+                      className="w-full h-full bg-[radial-gradient(ellipse_at_55%_48%,rgba(56,62,74,0.35),#0B0C0F_68%,transparent)]"
+                    />
+                  )}
 
-              {/* Studio edge blending into #050507 */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507] via-transparent to-[#050507]/35"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/75"
-              />
+                  {/* Restrained atmospheric left transition & low-key studio falloff inside feathering */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507]/38 via-transparent to-transparent md:from-[#050507]/52 md:via-[#050507]/16 md:via-[18%] md:to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_at_58%_50%,transparent_44%,rgba(5,5,7,0.42)_82%,rgba(5,5,7,0.64)_100%)]"
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Locked 1376x768 Inline SVG Contour Overlay */}

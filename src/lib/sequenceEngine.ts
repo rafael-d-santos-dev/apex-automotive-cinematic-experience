@@ -76,16 +76,18 @@ export function renderCameraFrame(
   canvasWidth: number,
   canvasHeight: number,
   state: InterpolatedCameraState,
-  profile: ViewportProfile
+  profile: ViewportProfile,
+  scrollProgress = 0
 ): void {
   const srcW = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
   const srcH = source instanceof HTMLImageElement ? source.naturalHeight : source.height;
   if (!srcW || !srcH || !canvasWidth || !canvasHeight) return;
 
-  ctx.save();
-  ctx.fillStyle = '#050507';
-  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+  const rawHandoff = clamp((scrollProgress - 0.86) / 0.14, 0, 1);
+  const handoff = rawHandoff * rawHandoff * (3 - 2 * rawHandoff);
 
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
@@ -127,54 +129,63 @@ export function renderCameraFrame(
   }
 
   // Apply subtle stabilized camera roll around viewport center
+  ctx.save();
   ctx.translate(viewCenterX, viewCenterY);
   ctx.rotate((state.tiltDeg * Math.PI) / 180);
   ctx.translate(-viewCenterX, -viewCenterY);
 
-  // When zoomed out on tall mobile screens, draw seamless studio floor & ceiling continuity
-  if (drawH < canvasHeight) {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, drawY + drawH * 0.25);
-    skyGrad.addColorStop(0, '#050507');
-    skyGrad.addColorStop(0.65, '#07080b');
-    skyGrad.addColorStop(1, '#090b0e');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(-40, -40, canvasWidth + 80, drawY + drawH * 0.3 + 40);
-
-    const floorTop = drawY + drawH * 0.72;
-    const floorGrad = ctx.createLinearGradient(0, floorTop, 0, canvasHeight + 40);
-    floorGrad.addColorStop(0, '#16191f');
-    floorGrad.addColorStop(0.35, '#0c0e12');
-    floorGrad.addColorStop(1, '#050507');
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(-40, floorTop, canvasWidth + 80, canvasHeight - floorTop + 80);
-  }
-
   // Draw the master plate at interpolated camera transform
   ctx.drawImage(source, drawX, drawY, drawW, drawH);
 
-  // Feather top/bottom edges cleanly into obsidian studio void when zoomed out on mobile
+  // On tall mobile frames, feather plate top/bottom edges with destination-out,
+  // then blend soft studio sky/floor behind via destination-over (zero opaque bands)
   if (drawH < canvasHeight) {
-    const topFeather = ctx.createLinearGradient(0, drawY - 4, 0, drawY + drawH * 0.16);
-    topFeather.addColorStop(0, 'rgba(6, 7, 10, 1)');
-    topFeather.addColorStop(1, 'rgba(6, 7, 10, 0)');
+    ctx.globalCompositeOperation = 'destination-out';
+
+    const topFeather = ctx.createLinearGradient(0, drawY - 2, 0, drawY + drawH * 0.14);
+    topFeather.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    topFeather.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = topFeather;
-    ctx.fillRect(-40, drawY - 40, canvasWidth + 80, drawH * 0.16 + 44);
+    ctx.fillRect(-40, drawY - 40, canvasWidth + 80, drawH * 0.14 + 42);
 
     const bottomEdge = drawY + drawH;
     const bottomFeather = ctx.createLinearGradient(
       0,
-      bottomEdge - drawH * 0.18,
+      bottomEdge - drawH * 0.16,
       0,
-      bottomEdge + 6
+      bottomEdge + 2
     );
-    bottomFeather.addColorStop(0, 'rgba(10, 12, 16, 0)');
-    bottomFeather.addColorStop(0.65, 'rgba(10, 12, 16, 0.78)');
-    bottomFeather.addColorStop(1, 'rgba(9, 11, 15, 1)');
+    bottomFeather.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    bottomFeather.addColorStop(0.7, 'rgba(0, 0, 0, 0.72)');
+    bottomFeather.addColorStop(1, 'rgba(0, 0, 0, 1)');
     ctx.fillStyle = bottomFeather;
-    ctx.fillRect(-40, bottomEdge - drawH * 0.18, canvasWidth + 80, drawH * 0.18 + 40);
+    ctx.fillRect(-40, bottomEdge - drawH * 0.16, canvasWidth + 80, drawH * 0.16 + 42);
+
+    const floorKeep = 1 - handoff;
+    ctx.globalCompositeOperation = 'destination-over';
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, drawY + drawH * 0.28);
+    skyGrad.addColorStop(0, 'rgba(5, 5, 7, 0)');
+    skyGrad.addColorStop(0.55, 'rgba(7, 8, 11, 0.65)');
+    skyGrad.addColorStop(1, 'rgba(9, 11, 14, 0.88)');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(-40, -40, canvasWidth + 80, drawY + drawH * 0.32 + 40);
+
+    if (floorKeep > 0.01) {
+      const floorTop = drawY + drawH * 0.72;
+      const floorGrad = ctx.createLinearGradient(0, floorTop, 0, canvasHeight);
+      floorGrad.addColorStop(0, `rgba(22, 25, 31, ${(0.78 * floorKeep).toFixed(4)})`);
+      floorGrad.addColorStop(0.45, `rgba(12, 14, 18, ${(0.38 * floorKeep).toFixed(4)})`);
+      floorGrad.addColorStop(1, 'rgba(5, 5, 7, 0)');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(-40, floorTop, canvasWidth + 80, canvasHeight - floorTop + 40);
+    }
   }
 
   ctx.restore();
+
+  // Keep lighting/vignette strictly inside existing plate/studio alpha so transparent margins remain pure
+  ctx.globalCompositeOperation = 'source-atop';
 
   // Subtle synchronized overhead studio softbox glint sweep
   if (state.specularShift > 0.02) {
@@ -227,6 +238,26 @@ export function renderCameraFrame(
   vignetteGrad.addColorStop(1, `rgba(5, 5, 7, ${0.86 * state.vignette})`);
   ctx.fillStyle = vignetteGrad;
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  // 0.86 -> 1.00 Hero lower-edge alpha dissolve into shared StudioAtmosphere
+  if (handoff > 0.001) {
+    ctx.globalCompositeOperation = 'destination-out';
+    const yStart =
+      canvasHeight * (profile === 'desktop' ? 0.98 - handoff * 0.4 : 0.98 - handoff * 0.36);
+    const yEnd =
+      canvasHeight * (1.02 - handoff * (profile === 'desktop' ? 0.08 : 0.1));
+
+    const dissolveGrad = ctx.createLinearGradient(0, yStart, 0, yEnd);
+    dissolveGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    dissolveGrad.addColorStop(0.42, `rgba(0, 0, 0, ${(0.34 * handoff).toFixed(4)})`);
+    dissolveGrad.addColorStop(0.78, `rgba(0, 0, 0, ${(0.84 * handoff).toFixed(4)})`);
+    dissolveGrad.addColorStop(1, `rgba(0, 0, 0, ${handoff.toFixed(4)})`);
+
+    ctx.fillStyle = dissolveGrad;
+    ctx.fillRect(0, yStart, canvasWidth, canvasHeight - yStart);
+  }
+
+  ctx.restore();
 }
 
 export class ProgressiveSequenceLoader {

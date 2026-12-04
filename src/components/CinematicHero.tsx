@@ -18,6 +18,7 @@ interface HeroCaption {
   end: number;
   title: string;
   subtitle: string;
+  description?: string;
   desktopAlign: 'left' | 'right';
   isPrimaryHeading?: boolean;
 }
@@ -29,6 +30,7 @@ const HERO_CAPTIONS: HeroCaption[] = [
     end: 0.14,
     title: 'APEX R-01',
     subtitle: 'STUDIO SEQUENCE',
+    description: 'A metallic graphite coupe concept studied through continuous studio light.',
     desktopAlign: 'left',
     isPrimaryHeading: true,
   },
@@ -80,6 +82,7 @@ export function CinematicHero() {
   const [isReady, setIsReady] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeCaptionIdx, setActiveCaptionIdx] = useState<number>(0);
+  const [isTailDissolve, setIsTailDissolve] = useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,7 +96,7 @@ export function CinematicHero() {
       const source = loader?.getSource();
       if (!canvas || !source) return;
 
-      const ctx = canvas.getContext('2d', { alpha: false });
+      const ctx = canvas.getContext('2d', { alpha: true });
       if (!ctx) return;
 
       const profile = profileRef.current;
@@ -106,12 +109,15 @@ export function CinematicHero() {
         canvas.width,
         canvas.height,
         state,
-        profile
+        profile,
+        prefersReducedMotion ? 0 : progress
       );
 
       if (!prefersReducedMotion) {
         const nextCaption = getActiveCaptionIndex(progress);
         setActiveCaptionIdx((prev) => (prev !== nextCaption ? nextCaption : prev));
+        const inTail = progress >= 0.86;
+        setIsTailDissolve((prev) => (prev !== inTail ? inTail : prev));
       }
     },
     [prefersReducedMotion]
@@ -147,6 +153,7 @@ export function CinematicHero() {
       if (mq.matches) {
         progressRef.current = 0;
         setActiveCaptionIdx(0);
+        setIsTailDissolve(false);
       }
     };
     mq.addEventListener('change', handleChange);
@@ -247,15 +254,15 @@ export function CinematicHero() {
       ref={trackRef}
       className={
         prefersReducedMotion
-          ? 'relative w-full h-[100dvh] bg-[#050507] text-[#F4F5F7]'
-          : 'relative w-full h-[460vh] md:h-[520vh] bg-[#050507] text-[#F4F5F7]'
+          ? 'relative w-full h-[100dvh] bg-transparent text-[#F4F5F7]'
+          : 'relative w-full h-[460vh] md:h-[520vh] bg-transparent text-[#F4F5F7]'
       }
       aria-label="APEX R-01 continuous studio camera sequence"
     >
       {/* Pinned Cinema Stage */}
       <section
         ref={stageRef}
-        className="relative w-full h-[100dvh] overflow-hidden bg-[#050507] touch-pan-y"
+        className="relative w-full h-[100dvh] overflow-hidden bg-transparent touch-pan-y"
         aria-roledescription="cinematic automotive sequence"
       >
         {/* Main GPU-composited Canvas Sequence */}
@@ -294,7 +301,13 @@ export function CinematicHero() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 md:h-32 bg-gradient-to-t from-[#050507]/85 via-[#050507]/35 to-transparent"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-32 md:h-36 bg-gradient-to-t from-[#050507]/85 via-[#050507]/38 to-transparent transition-opacity duration-500 motion-reduce:transition-none ${
+            !prefersReducedMotion && isTailDissolve
+              ? 'opacity-0'
+              : !prefersReducedMotion && resolvedCaptionIdx === -1
+                ? 'opacity-45'
+                : 'opacity-100'
+          }`}
         />
 
         {/* Synchronized Cinematic Caption Layer */}
@@ -310,7 +323,7 @@ export function CinematicHero() {
               <div
                 key={caption.id}
                 aria-hidden={caption.isPrimaryHeading ? undefined : !isActive}
-                className={`absolute bottom-7 left-5 right-5 md:bottom-10 md:left-12 md:right-12 flex flex-col ${
+                className={`absolute bottom-8 left-5 right-5 md:bottom-10 md:left-12 md:right-12 flex flex-col ${
                   isRight
                     ? 'items-start text-left md:items-end md:text-right'
                     : 'items-start text-left'
@@ -330,18 +343,24 @@ export function CinematicHero() {
                     aria-hidden="true"
                     className="h-[1px] w-4 bg-[#D91E2A]/85"
                   />
-                  <p className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#9CA3AF]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF]">
                     {caption.subtitle}
                   </p>
                 </div>
 
                 {caption.isPrimaryHeading ? (
-                  <h1 className="mt-1.5 font-display text-2xl md:text-4xl font-semibold tracking-[0.1em] text-[#F4F5F7] leading-none">
+                  <h1 className="mt-1.5 font-display text-[1.875rem] sm:text-3xl md:text-4xl font-semibold tracking-[0.1em] text-[#F4F5F7] leading-none">
                     {caption.title}
                   </h1>
                 ) : (
-                  <p className="mt-1.5 font-display text-xl md:text-3xl font-semibold tracking-[0.06em] text-[#F4F5F7] leading-none">
+                  <p className="mt-1.5 font-display text-[1.375rem] sm:text-2xl md:text-3xl font-semibold tracking-[0.06em] text-[#F4F5F7] leading-none">
                     {caption.title}
+                  </p>
+                )}
+
+                {caption.description && (
+                  <p className="mt-2 max-w-[34ch] sm:max-w-[44ch] text-sm md:text-[15px] leading-snug text-[#D1D5DB]">
+                    {caption.description}
                   </p>
                 )}
               </div>

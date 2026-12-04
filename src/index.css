@@ -6,20 +6,108 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
+:root {
+  --apex-bg: #050507;
+  --apex-surface: #0b0c0f;
+  --apex-section-bg: transparent;
+  --apex-ink: #f4f5f7;
+  --apex-ink-muted: #9ca3af;
+  --apex-ink-subtle: #6b7280;
+  --apex-accent: #d91e2a;
+  --apex-hairline: rgba(244, 245, 247, 0.055);
+  --apex-heading-size: clamp(2.25rem, 3.7vw, 3.65rem);
+}
+
 @layer base {
   html {
-    background-color: #050507;
-    color: #f4f5f7;
+    background-color: var(--apex-bg);
+    color: var(--apex-ink);
     font-family: var(--font-sans);
     overflow-x: clip;
     scroll-behavior: auto;
   }
 
   body {
-    background-color: #050507;
-    color: #f4f5f7;
+    background-color: var(--apex-bg);
+    color: var(--apex-ink);
     overflow-x: clip;
     margin: 0;
+  }
+}
+
+@layer components {
+  .apex-section {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--apex-section-bg);
+    color: var(--apex-ink);
+    padding-block: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .apex-section {
+      padding-block: 7rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .apex-section {
+      padding-block: 8.75rem;
+    }
+  }
+
+  .apex-shell {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1440px;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .apex-shell {
+      padding-inline: 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .apex-shell {
+      padding-inline: 4rem;
+    }
+  }
+
+  .apex-hairline {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background-image: linear-gradient(
+      to right,
+      transparent,
+      var(--apex-hairline),
+      transparent
+    );
+  }
+
+  .apex-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--apex-ink-muted);
+  }
+
+  .apex-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--apex-heading-size);
+    letter-spacing: 0.015em;
+    line-height: 0.94;
+    color: var(--apex-ink);
+    text-wrap: balance;
   }
 }
 

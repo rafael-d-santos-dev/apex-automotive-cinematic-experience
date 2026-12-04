@@ -54,8 +54,6 @@ export function CinematicFooter() {
         return;
       }
 
-      const mm = gsap.matchMedia();
-
       const setupFooterSequence = () => {
         const getMetrics = () => {
           const stageWidth = stage.clientWidth;
@@ -72,12 +70,33 @@ export function CinematicFooter() {
         gsap.set(wheelSpin, { rotation: 0, transformOrigin: '50% 50%' });
         gsap.set(revealContent, { opacity: 0, y: 14 });
 
+        let hasStarted = false;
+        let listenersAttached = false;
+        let detachBottomListeners = () => {};
+
         const tl = gsap.timeline({
+          paused: true,
+          onStart: () => {
+            hasStarted = true;
+            detachBottomListeners();
+          },
+          onComplete: () => {
+            whiteWordmark.style.clipPath = 'inset(0% 0% 0% 0%)';
+            gsap.set(wheelTrack, { opacity: 0 });
+          },
           scrollTrigger: {
             trigger: stage,
-            start: 'top 80%',
+            start: 'top 92%',
             once: true,
             invalidateOnRefresh: true,
+            onEnter: (self) => {
+              if (!hasStarted) {
+                hasStarted = true;
+                detachBottomListeners();
+                self.kill();
+                tl.play(0);
+              }
+            },
           },
         });
 
@@ -99,6 +118,7 @@ export function CinematicFooter() {
             },
             onComplete: () => {
               whiteWordmark.style.clipPath = 'inset(0% 0% 0% 0%)';
+              gsap.set(wheelTrack, { opacity: 0 });
             },
           },
           0
@@ -120,20 +140,45 @@ export function CinematicFooter() {
               duration: 0.65,
               ease: 'power2.out',
             },
-            1.5
+            1.1
           );
+
+        const ensureBottomTrigger = () => {
+          if (hasStarted) return;
+          const atBottom =
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 24;
+          const stageInView =
+            stage.getBoundingClientRect().top <= window.innerHeight * 0.94;
+          if (atBottom || stageInView) {
+            hasStarted = true;
+            detachBottomListeners();
+            tl.scrollTrigger?.kill();
+            tl.play(0);
+          }
+        };
+
+        detachBottomListeners = () => {
+          if (!listenersAttached) return;
+          listenersAttached = false;
+          window.removeEventListener('scroll', ensureBottomTrigger);
+          window.removeEventListener('resize', ensureBottomTrigger);
+        };
+
+        listenersAttached = true;
+        window.addEventListener('scroll', ensureBottomTrigger, { passive: true });
+        window.addEventListener('resize', ensureBottomTrigger, { passive: true });
+        ensureBottomTrigger();
+
+        return () => {
+          detachBottomListeners();
+        };
       };
 
-      mm.add('(min-width: 768px)', () => {
-        setupFooterSequence();
-      });
-
-      mm.add('(max-width: 767px)', () => {
-        setupFooterSequence();
-      });
+      const cleanupFooter = setupFooterSequence();
 
       return () => {
-        mm.revert();
+        cleanupFooter();
       };
     }, footerRef);
 
@@ -144,25 +189,22 @@ export function CinematicFooter() {
     <footer
       ref={footerRef}
       aria-label="APEX R-01 campaign signature"
-      className="relative w-full overflow-hidden bg-[#050507] text-[#F4F5F7] pt-16 pb-10 md:pt-24 md:pb-12"
+      className="relative w-full overflow-hidden bg-transparent text-[#F4F5F7] pt-20 pb-12 md:pt-14 lg:pt-16 md:pb-14"
     >
       {/* Top architectural separator */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
-      />
+      <div aria-hidden="true" className="apex-hairline" />
 
       {/* Full-width Wordmark & Wheel Crossing Stage */}
       <div
         ref={stageRef}
-        className="relative mx-auto w-full max-w-[1440px] px-5 md:px-12 overflow-hidden py-6 md:py-10"
+        className="apex-shell overflow-hidden py-6 md:pt-6 md:pb-10 lg:pt-8 lg:pb-10"
       >
         <div className="relative flex items-center justify-center">
           {/* Dark Graphite Base Wordmark (decorative silhouette under wipe) */}
           <span
             aria-hidden="true"
             className="block font-display font-bold uppercase tracking-[0.12em] leading-[0.84] text-[#181B22] whitespace-nowrap select-none text-center"
-            style={{ fontSize: 'clamp(4.75rem, 34vw, 31.5rem)' }}
+            style={{ fontSize: 'clamp(4.25rem, 30vw, 31.5rem)' }}
           >
             APEX
           </span>
@@ -171,7 +213,7 @@ export function CinematicFooter() {
           <span
             ref={whiteWordmarkRef}
             className="pointer-events-none absolute inset-0 flex items-center justify-center font-display font-bold uppercase tracking-[0.12em] leading-[0.84] text-[#F4F5F7] whitespace-nowrap select-none text-center will-change-[clip-path]"
-            style={{ fontSize: 'clamp(4.75rem, 34vw, 31.5rem)' }}
+            style={{ fontSize: 'clamp(4.25rem, 30vw, 31.5rem)' }}
           >
             APEX
           </span>
@@ -331,21 +373,20 @@ export function CinematicFooter() {
       {/* Post-Wheel Editorial Description & Project Identification */}
       <div
         ref={revealContentRef}
-        className="relative mx-auto w-full max-w-[1440px] px-5 md:px-12 mt-4 md:mt-6 will-change-[transform,opacity]"
+        className="apex-shell mt-6 md:mt-8 will-change-[transform,opacity]"
       >
-        <p className="mx-auto max-w-xl text-center text-sm md:text-base text-[#D1D5DB] leading-relaxed">
+        <p className="mx-auto max-w-lg text-center text-sm sm:text-[15px] md:text-base text-[#D1D5DB] leading-relaxed">
           APEX R-01 is a fictional automotive concept created as a portfolio
-          project, exploring cinematic web design, visual storytelling and
-          interactive motion.
+          study in cinematic web design, visual storytelling, and interactive
+          motion.
         </p>
 
-        <div className="mt-10 md:mt-14 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center md:justify-between gap-2 text-center md:text-left font-mono text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#9CA3AF]">
+        <div className="mt-12 md:mt-16 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left font-mono text-[11px] tracking-[0.14em] uppercase text-[#9CA3AF]">
           <span className="inline-flex items-center gap-2 text-[#F4F5F7]">
             <ApexLogo variant="full" decorative className="h-3.5 w-auto" />
             <span className="text-[#9CA3AF]">R-01</span>
           </span>
-          <span>FICTIONAL AUTOMOTIVE CONCEPT</span>
-          <span>DESIGN &amp; DEVELOPMENT — PORTFOLIO PROJECT</span>
+          <span>FICTIONAL CONCEPT · PORTFOLIO PROJECT</span>
         </div>
       </div>
     </footer>

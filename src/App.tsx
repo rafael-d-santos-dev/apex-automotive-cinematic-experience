@@ -6,23 +6,29 @@ import { PerformanceSection } from './components/PerformanceSection';
 import { FinalRevealSection } from './components/FinalRevealSection';
 import { CinematicFooter } from './components/CinematicFooter';
 import { FlythroughChapter } from './components/FlythroughChapter';
+import { StudioAtmosphere } from './components/StudioAtmosphere';
 
 export default function App() {
   return (
     <>
+      <StudioAtmosphere />
       <TopBar />
-      <CinematicHero />
-      <FlythroughChapter>
-        <DesignSection />
-      </FlythroughChapter>
-      <FlythroughChapter>
-        <EngineeringSection />
-      </FlythroughChapter>
-      <FlythroughChapter>
-        <PerformanceSection />
-      </FlythroughChapter>
-      <FinalRevealSection />
-      <CinematicFooter />
+      <div className="relative z-10">
+        <CinematicHero />
+        <FlythroughChapter mode="entry">
+          <DesignSection />
+        </FlythroughChapter>
+        <FlythroughChapter>
+          <EngineeringSection />
+        </FlythroughChapter>
+        <FlythroughChapter>
+          <PerformanceSection />
+        </FlythroughChapter>
+        <FlythroughChapter mode="finale">
+          <FinalRevealSection />
+        </FlythroughChapter>
+        <CinematicFooter />
+      </div>
     </>
   );
 }

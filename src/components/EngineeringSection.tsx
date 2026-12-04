@@ -8,12 +8,25 @@ gsap.registerPlugin(ScrollTrigger);
 interface MaterialItem {
   index: string;
   label: string;
+  detail: string;
 }
 
 const MATERIAL_ITEMS: MaterialItem[] = [
-  { index: '01', label: 'Carbon-Cell Matrix' },
-  { index: '02', label: 'Forged Ten-Spoke' },
-  { index: '03', label: 'Fender Extraction' },
+  {
+    index: '01',
+    label: 'Carbon-Cell Matrix',
+    detail: 'Composite weave surface study',
+  },
+  {
+    index: '02',
+    label: 'Forged Ten-Spoke',
+    detail: 'Wheel & crimson caliper geometry',
+  },
+  {
+    index: '03',
+    label: 'Fender Extraction',
+    detail: 'Front-quarter side air outlet',
+  },
 ];
 
 export function EngineeringSection() {
@@ -118,14 +131,14 @@ export function EngineeringSection() {
       const setupReveal = (isDesktop: boolean) => {
         const proxy = { split: 0 };
         applySplitProgress(0, isDesktop);
-        gsap.set(copy, { y: 12 });
+        gsap.set(copy, { y: isDesktop ? 10 : 8, opacity: 0.88 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: 'top 80%',
-            end: 'bottom bottom',
-            scrub: 0.5,
+            start: 'top 88%',
+            end: 'bottom 84%',
+            scrub: isDesktop ? 0.5 : 0.4,
             invalidateOnRefresh: true,
           },
         });
@@ -145,10 +158,11 @@ export function EngineeringSection() {
           copy,
           {
             y: 0,
+            opacity: 1,
             ease: 'none',
             duration: 0.45,
           },
-          0.05
+          0.04
         );
       };
 
@@ -536,53 +550,64 @@ export function EngineeringSection() {
       id="engineering"
       ref={sectionRef}
       aria-labelledby="engineering-heading"
-      className="relative w-full overflow-hidden bg-[#050507] text-[#F4F5F7] py-14 md:py-24 lg:py-32"
+      className="apex-section"
     >
       {/* Top architectural separator matching DesignSection */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
-      />
+      <div aria-hidden="true" className="apex-hairline" />
 
-      <div className="relative mx-auto w-full max-w-[1440px] px-5 md:px-12 flex flex-col-reverse md:flex-row md:items-center gap-6 md:gap-8">
-        {/* Left Editorial Column (Desktop) / Lower Column (Mobile) */}
+      <div className="apex-shell flex flex-col md:flex-row md:items-center gap-8 md:gap-10 lg:gap-14">
+        {/* Left Editorial Column (Desktop) / Upper Column (Mobile) */}
         <div
           ref={copyRef}
-          className="relative z-20 w-full md:w-[30%] lg:w-[28%] shrink-0 will-change-transform"
+          className="relative z-20 w-full md:w-[40%] lg:w-[33%] xl:w-[31%] shrink-0 will-change-transform"
         >
-          <p className="text-xs font-medium tracking-[0.16em] text-[#9CA3AF]">
+          <p className="apex-eyebrow">
             02 · ENGINEERING
           </p>
 
           <h2
             id="engineering-heading"
-            className="mt-2.5 font-display font-bold tracking-[0.02em] text-[#F4F5F7] leading-[0.95] text-balance"
-            style={{ fontSize: 'clamp(2.15rem, 3.6vw, 3.5rem)' }}
+            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.25rem] lg:text-[2.95rem] xl:text-[3.5rem]"
           >
             Carbon Mass. Forged Poise.
           </h2>
 
-          {/* Minimal semantic material index */}
-          <ul className="mt-6 space-y-2.5">
-            {MATERIAL_ITEMS.map((item) => (
-              <li key={item.index} className="flex items-baseline gap-3">
-                <span className="font-mono text-xs tabular-nums tracking-[0.1em] text-[#D91E2A] shrink-0">
-                  {item.index}
-                </span>
-                <span className="text-sm font-medium text-[#F4F5F7] tracking-[0.01em]">
-                  {item.label}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-4 max-w-[38ch] text-sm sm:text-[15px] lg:text-base leading-[1.6] text-[#D1D5DB]">
+            A split front-quarter study pairing woven composite geometry with
+            the ten-spoke forged wheel, crimson brake caliper, and fender
+            airflow outlet.
+          </p>
 
-          <div className="mt-6">
+          {/* Minimal semantic material index */}
+          <dl className="mt-6 pt-5 border-t border-white/[0.08] space-y-3 max-w-[38ch]">
+            {MATERIAL_ITEMS.map((item) => (
+              <div
+                key={item.index}
+                className="flex items-baseline justify-between gap-4"
+              >
+                <dt className="inline-flex items-baseline gap-3 shrink-0">
+                  <span className="font-mono text-xs tabular-nums tracking-[0.1em] text-[#D91E2A]">
+                    {item.index}
+                  </span>
+                  <span className="text-sm font-medium text-[#F4F5F7] tracking-[0.01em]">
+                    {item.label}
+                  </span>
+                </dt>
+                <dd className="text-xs text-[#9CA3AF] text-right">
+                  {item.detail}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {/* Desktop CTA (Mobile CTA sits directly under visual stage for immediate proximity) */}
+          <div className="hidden md:block mt-7">
             <button
               type="button"
               aria-pressed={isSpecView}
               aria-controls={specPlateId}
               onClick={() => setIsSpecView((prev) => !prev)}
-              className={`group inline-flex items-center gap-3 min-h-[44px] px-4 py-2.5 border border-white/15 bg-[#0B0C0F]/80 hover:border-white/35 text-xs font-medium tracking-[0.12em] uppercase text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+              className={`group inline-flex items-center gap-3 min-h-[44px] px-4 py-2.5 border border-white/15 bg-[#0B0C0F]/60 hover:border-white/40 hover:bg-[#0B0C0F] text-xs font-medium tracking-[0.14em] uppercase text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
                 prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
               }`}
             >
@@ -598,33 +623,35 @@ export function EngineeringSection() {
             </button>
           </div>
 
-          <p className="mt-5 text-[11px] tracking-[0.02em] text-[#9CA3AF]">
+          <p className="mt-6 text-[11px] tracking-[0.03em] text-[#9CA3AF]">
             Conceptual study — non-production specifications.
           </p>
         </div>
 
-        {/* Right Visual Stage (Desktop) / Upper Stage (Mobile) */}
-        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[70%] lg:w-[72%] min-w-0">
+        {/* Right Visual Stage (Desktop) / Lower Stage (Mobile) */}
+        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[60%] lg:w-[67%] xl:w-[69%] min-w-0">
           {/* Perspective container (no overflow-hidden here to preserve 3D context) */}
           <div
             id={specPlateId}
-            className="relative w-full aspect-[10/9] sm:aspect-[4/3] md:aspect-[16/11] md:[perspective:1400px]"
+            className="relative w-full h-[440px] sm:h-[460px] md:h-auto md:aspect-[16/11] md:[perspective:1400px]"
           >
             {/* 3D Flip Card Wrapper (no overflow-hidden or filter so preserve-3d stays intact) */}
             <div
               ref={flipCardRef}
               className="relative w-full h-full will-change-transform"
             >
-              {/* FRONT FACE — Exterior Study (Original split stage preserved) */}
+              {/* FRONT FACE — Exterior Study (Original split stage preserved; desktop text-facing edge feathered seamlessly) */}
               <div
                 ref={frontFaceRef}
                 aria-hidden={isSpecView}
-                className="absolute inset-0 overflow-hidden bg-[#0B0C0F] [backface-visibility:hidden]"
+                className="absolute inset-0 overflow-hidden bg-[#08090C] ring-1 ring-inset ring-white/[0.06] md:bg-transparent md:ring-0 [backface-visibility:hidden]"
               >
+                <div className="relative w-full h-full md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.38)_5.5%,rgba(0,0,0,0.82)_11.5%,black_17.5%,black_94%,rgba(0,0,0,0.72)_98%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.38)_5.5%,rgba(0,0,0,0.82)_11.5%,black_17.5%,black_94%,rgba(0,0,0,0.72)_98%,transparent_100%)]">
+                  <div className="relative w-full h-full md:[mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_4%,black_10%,black_92%,rgba(0,0,0,0.72)_97%,transparent_100%)] md:[-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_4%,black_10%,black_92%,rgba(0,0,0,0.72)_97%,transparent_100%)]">
             {/* Underlying Abstract Conceptual Carbon-Inspired Layer */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[#0B0C0F]"
+              className="absolute inset-0 bg-[#08090C]"
             >
               <svg
                 className="w-full h-full block"
@@ -652,13 +679,13 @@ export function EngineeringSection() {
               </svg>
 
               {/* Subtle grazing studio light across the conceptual material layer */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_30%,rgba(244,245,247,0.08),rgba(217,30,42,0.025)_42%,rgba(5,5,7,0.88)_86%)]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/85 via-transparent to-[#050507]/55" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_30%,rgba(244,245,247,0.08),rgba(217,30,42,0.035)_42%,rgba(5,5,7,0.82)_86%)]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050507]/70 via-transparent to-[#050507]/45" />
 
               {/* Subtle conceptual material visualization label */}
               <div className="absolute bottom-4 right-5 md:bottom-6 md:right-7 text-right">
                 <p className="font-mono text-[11px] tracking-[0.14em] text-[#D1D5DB]/85">
-                  CONCEPTUAL MATERIAL STUDY
+                  CARBON-CELL SUBSTRATE
                 </p>
               </div>
             </div>
@@ -691,14 +718,18 @@ export function EngineeringSection() {
                 />
               )}
 
-              {/* Subtle outer edge blending without darkening caliper/wheel contrast */}
+              {/* Subtle outer edge blending & restrained studio falloff without darkening caliper/wheel contrast */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507]/75 via-transparent to-[#050507]/25"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507]/55 via-transparent to-[#050507]/20 md:from-[#050507]/52 md:via-[#050507]/16 md:via-[17%] md:to-[#050507]/16"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/75 via-transparent to-[#050507]/55"
+                className="pointer-events-none hidden md:block absolute inset-0 bg-[radial-gradient(ellipse_at_54%_54%,transparent_48%,rgba(5,5,7,0.36)_84%,rgba(5,5,7,0.58)_100%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/60 via-transparent to-[#050507]/45"
               />
             </div>
 
@@ -726,6 +757,8 @@ export function EngineeringSection() {
               aria-hidden="true"
               className="pointer-events-none md:hidden absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-[#F4F5F7]/55 to-transparent opacity-0"
             />
+                  </div>
+                </div>
               </div>
 
               {/* BACK FACE — Automotive Engineering Board */}
@@ -1011,59 +1044,27 @@ export function EngineeringSection() {
                   </svg>
 
                   {/* Editorial Engineering Board Overlay */}
-                  <div className="relative h-full w-full p-3.5 sm:p-5 md:p-8 flex flex-col justify-between">
+                  <div className="relative h-full w-full p-4 sm:p-5 md:p-8 flex flex-col justify-between gap-3">
                     {/* Top Identification Bar */}
-                    <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2 md:pb-3">
-                      <span className="font-mono text-[10px] md:text-[11px] tracking-[0.16em] uppercase text-[#9CA3AF]">
+                    <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2.5 md:pb-3">
+                      <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#9CA3AF]">
                         02 · ENGINEERING BOARD
                       </span>
-                      <span className="hidden lg:inline font-mono text-[10px] tracking-[0.18em] uppercase text-[#6B7280]">
-                        FRONT-QUARTER STUDY // ARCHITECTURAL PLATE
-                      </span>
-                      <span className="inline-flex items-center gap-2 font-mono text-[10px] md:text-[11px] tracking-[0.16em] uppercase text-[#F4F5F7]">
+                      <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] uppercase text-[#F4F5F7]">
                         <span aria-hidden="true" className="h-1.5 w-1.5 bg-[#D91E2A]" />
                         APEX R-01 // CONCEPT
                       </span>
                     </div>
 
-                    {/* MOBILE & SMALL TABLET (< md): Balanced Two-Column Board with Dominant Illustration */}
-                    <div className="md:hidden my-auto py-2 grid grid-cols-[1.15fr_0.85fr] gap-2.5 sm:gap-4 items-center min-h-0">
-                      <dl className="space-y-2 sm:space-y-3 min-w-0">
-                        <div className="border-l border-[#D91E2A]/85 pl-2.5 sm:pl-3">
-                          <dt className="font-display text-[13px] sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
-                            01 — Carbon-Cell Matrix
-                          </dt>
-                          <dd className="mt-0.5 text-[10px] sm:text-xs text-[#9CA3AF] leading-snug">
-                            Woven carbon-inspired composite surface study.
-                          </dd>
-                        </div>
-
-                        <div className="border-l border-white/30 pl-2.5 sm:pl-3">
-                          <dt className="font-display text-[13px] sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
-                            02 — Forged Ten-Spoke
-                          </dt>
-                          <dd className="mt-0.5 text-[10px] sm:text-xs text-[#9CA3AF] leading-snug">
-                            Radial forged spoke and crimson caliper visual study.
-                          </dd>
-                        </div>
-
-                        <div className="border-l border-white/30 pl-2.5 sm:pl-3">
-                          <dt className="font-display text-[13px] sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
-                            03 — Fender Extraction
-                          </dt>
-                          <dd className="mt-0.5 text-[10px] sm:text-xs text-[#9CA3AF] leading-snug">
-                            Front-quarter aerodynamic relief channel study.
-                          </dd>
-                        </div>
-                      </dl>
-
+                    {/* MOBILE & SMALL TABLET (< md): Stacked Illustration + Legible 3-Item Study List */}
+                    <div className="md:hidden my-auto flex flex-col sm:grid sm:grid-cols-[0.85fr_1.15fr] gap-4 items-center min-h-0">
                       {/* Mobile Inline Technical Illustration (Wheel, Caliper & Extraction Study) */}
-                      <div className="relative flex items-center justify-center w-full h-full max-h-[210px] sm:max-h-[250px]">
+                      <div className="relative flex items-center justify-center w-full max-h-[155px] sm:max-h-[220px]">
                         <svg
                           viewBox="0 0 260 260"
                           fill="none"
                           aria-hidden="true"
-                          className="w-full h-full max-w-[205px] sm:max-w-[240px]"
+                          className="h-[150px] sm:h-[210px] w-auto"
                         >
                           {/* Upper Fender Arch & Extraction Louvers */}
                           <path
@@ -1118,6 +1119,35 @@ export function EngineeringSection() {
                           </g>
                         </svg>
                       </div>
+
+                      <dl className="w-full space-y-2.5 min-w-0">
+                        <div className="border-l border-[#D91E2A]/85 pl-3">
+                          <dt className="font-display text-sm sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
+                            01 — Carbon-Cell Matrix
+                          </dt>
+                          <dd className="mt-0.5 text-xs text-[#9CA3AF] leading-snug">
+                            Woven carbon-inspired composite surface geometry.
+                          </dd>
+                        </div>
+
+                        <div className="border-l border-white/30 pl-3">
+                          <dt className="font-display text-sm sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
+                            02 — Forged Ten-Spoke
+                          </dt>
+                          <dd className="mt-0.5 text-xs text-[#9CA3AF] leading-snug">
+                            Radial forged spokes with crimson brake caliper.
+                          </dd>
+                        </div>
+
+                        <div className="border-l border-white/30 pl-3">
+                          <dt className="font-display text-sm sm:text-base font-semibold tracking-[0.04em] text-[#F4F5F7] leading-tight">
+                            03 — Fender Extraction
+                          </dt>
+                          <dd className="mt-0.5 text-xs text-[#9CA3AF] leading-snug">
+                            Front-quarter aerodynamic side outlet channel.
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
 
                     {/* DESKTOP (>= md): Positioned Callouts Linked to Centerpiece Illustration */}
@@ -1128,7 +1158,7 @@ export function EngineeringSection() {
                           01 — Carbon-Cell Matrix
                         </dt>
                         <dd className="mt-1 text-xs text-[#9CA3AF] leading-snug">
-                          Woven carbon-inspired composite surface study.
+                          Woven carbon-inspired composite surface geometry.
                         </dd>
                       </div>
 
@@ -1138,7 +1168,7 @@ export function EngineeringSection() {
                           02 — Forged Ten-Spoke
                         </dt>
                         <dd className="mt-1 text-xs text-[#9CA3AF] leading-snug">
-                          Radial forged spoke and crimson caliper visual study.
+                          Radial forged spokes with crimson brake caliper.
                         </dd>
                       </div>
 
@@ -1148,18 +1178,18 @@ export function EngineeringSection() {
                           03 — Fender Extraction
                         </dt>
                         <dd className="mt-1 text-xs text-[#9CA3AF] leading-snug">
-                          Front-quarter aerodynamic relief channel study.
+                          Front-quarter aerodynamic side outlet channel.
                         </dd>
                       </div>
                     </dl>
 
-                    {/* Bottom Disclaimer & Technical Datum Bar */}
-                    <div className="border-t border-white/10 pt-2 md:pt-3 flex items-center justify-between gap-4">
-                      <p className="font-mono text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.11em] md:tracking-[0.14em] uppercase text-[#9CA3AF]">
-                        CONCEPTUAL STUDY — NON-PRODUCTION SPECIFICATIONS
+                    {/* Bottom Architectural Plate Bar */}
+                    <div className="border-t border-white/10 pt-2.5 md:pt-3 flex items-center justify-between gap-4">
+                      <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-[#9CA3AF]">
+                        ARCHITECTURAL PLATE // FRONT-QUARTER
                       </p>
-                      <span className="hidden md:inline font-mono text-[10px] tracking-[0.16em] uppercase text-[#6B7280]">
-                        LAYER 02 // VECTOR ASSEMBLY
+                      <span className="hidden md:inline font-mono text-[11px] tracking-[0.14em] uppercase text-[#6B7280]">
+                        VISUAL CONCEPT
                       </span>
                     </div>
                   </div>
@@ -1177,6 +1207,32 @@ export function EngineeringSection() {
                 />
               </div>
             </div>
+          </div>
+
+          {/* Mobile CTA directly adjacent to the visual plate */}
+          <div className="md:hidden px-5 mt-4 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              aria-pressed={isSpecView}
+              aria-controls={specPlateId}
+              onClick={() => setIsSpecView((prev) => !prev)}
+              className={`group inline-flex items-center gap-3 min-h-[44px] px-4 py-2.5 border border-white/15 bg-[#0B0C0F]/60 hover:border-white/40 hover:bg-[#0B0C0F] text-xs font-medium tracking-[0.14em] uppercase text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+                prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 ${
+                  prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
+                } ${isSpecView ? 'bg-[#D91E2A]' : 'bg-[#F4F5F7]/75 group-hover:bg-[#D91E2A]'}`}
+              />
+              <span>
+                {isSpecView ? 'View Exterior Study' : 'Inspect Spec Plate'}
+              </span>
+            </button>
+            <span className="font-mono text-[11px] tracking-[0.12em] uppercase text-[#9CA3AF]">
+              {isSpecView ? 'Board View' : 'Split View'}
+            </span>
           </div>
         </div>
       </div>
