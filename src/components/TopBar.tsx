@@ -11,10 +11,10 @@ interface NavLinkItem {
 }
 
 const NAV_LINKS: NavLinkItem[] = [
-  { id: 'design', label: 'DESIGN', href: '#design' },
-  { id: 'engineering', label: 'ENGINEERING', href: '#engineering' },
-  { id: 'performance', label: 'PERFORMANCE', href: '#performance' },
-  { id: 'reveal', label: 'REVEAL', href: '#reveal' },
+  { id: 'design', label: 'Design', href: '#design' },
+  { id: 'engineering', label: 'Engineering', href: '#engineering' },
+  { id: 'performance', label: 'Performance', href: '#performance' },
+  { id: 'reveal', label: 'Reveal', href: '#reveal' },
 ];
 
 const SECTION_ORDER: SectionId[] = [
@@ -32,7 +32,6 @@ export function TopBar() {
   const navContainerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Lightweight passive scroll spy respecting GSAP pinned Hero track
   useEffect(() => {
     let rafId: number | null = null;
 
@@ -83,7 +82,6 @@ export function TopBar() {
     };
   }, []);
 
-  // Close mobile menu on Escape, outside click, or desktop breakpoint resize
   useEffect(() => {
     if (!isMenuOpen) return;
 
@@ -152,25 +150,22 @@ export function TopBar() {
   return (
     <div ref={navContainerRef} className="fixed top-0 left-0 right-0 z-40">
       <header
-        className="w-full bg-gradient-to-b from-[#050507]/90 via-[#050507]/55 to-transparent border-b border-white/[0.06] md:bg-none md:bg-[#050507]/60 md:backdrop-blur-md md:border-b-0"
+        className="w-full bg-[#050507]/90 backdrop-blur-md border-b border-white/[0.06] md:bg-[#050507]/68 md:backdrop-blur-md md:border-b-0"
         aria-label="Campaign navigation"
       >
-        <div className="apex-shell h-12 md:h-16 flex items-center justify-between gap-4">
-          {/* Left: APEX R-01 Brand Lockup linking to Hero */}
+        <div className="apex-shell h-12 md:h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Clean single-element Brand Lockup */}
           <a
             href="#hero"
             onClick={(e) => navigateToSection(e, 'hero')}
             aria-label="APEX R-01 — Return to top"
             aria-current={activeSection === 'hero' ? 'location' : undefined}
-            className="inline-flex items-center gap-2.5 text-[#F4F5F7] hover:text-white transition-colors duration-150 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A]"
+            className="inline-flex items-center text-[#F4F5F7] hover:text-white transition-colors duration-150 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A]"
           >
             <ApexLogo variant="full" decorative className="h-[18px] md:h-[20px] w-auto" />
-            <span className="font-mono text-[10px] md:text-[11px] font-medium tracking-[0.2em] text-[#9CA3AF]">
-              R-01
-            </span>
           </a>
 
-          {/* Right: Desktop understated section navigation */}
+          {/* Zone 2: 4 Single-line Navigation Links */}
           <nav
             className="hidden md:flex items-center gap-7 lg:gap-9"
             aria-label="Page sections"
@@ -183,10 +178,10 @@ export function TopBar() {
                   href={item.href}
                   onClick={(e) => navigateToSection(e, item.id)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`relative py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-150 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+                  className={`relative py-2 text-xs font-medium tracking-[0.06em] transition-colors duration-150 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
                     isActive
                       ? 'text-[#F4F5F7]'
-                      : 'text-[#9CA3AF] hover:text-[#F4F5F7]'
+                      : 'text-[#B4BAC5] hover:text-[#F4F5F7]'
                   }`}
                 >
                   {item.label}
@@ -201,26 +196,36 @@ export function TopBar() {
             })}
           </nav>
 
-          {/* Mobile compact menu toggle (>= 44x44px touch target) */}
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-nav-menu"
-            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 text-[#F4F5F7] hover:text-white transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A]"
-          >
-            {isMenuOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            )}
-          </button>
+          {/* Zone 3: Primary Desktop Action + Mobile Menu Toggle */}
+          <div className="flex items-center shrink-0">
+            <a
+              href="#reveal"
+              onClick={(e) => navigateToSection(e, 'reveal')}
+              className="hidden md:inline-flex items-center justify-center px-4 py-2 border border-white/20 bg-white/[0.04] hover:border-[#D91E2A]/80 hover:bg-[#D91E2A]/10 text-xs font-medium tracking-[0.06em] text-[#F4F5F7] transition-colors duration-150 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A]"
+            >
+              Final Study
+            </a>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 text-[#F4F5F7] hover:text-white transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A]"
+            >
+              {isMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile vertical dark menu */}
+      {/* Mobile vertical dark drawer */}
       {isMenuOpen && (
         <nav
           id="mobile-nav-menu"
@@ -236,14 +241,14 @@ export function TopBar() {
                   href={item.href}
                   onClick={(e) => navigateToSection(e, item.id)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`min-h-[44px] flex items-center justify-between text-xs font-medium tracking-[0.16em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A] ${
+                  className={`min-h-[44px] flex items-center justify-between text-xs font-medium tracking-[0.08em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A] ${
                     isActive
                       ? 'text-[#F4F5F7]'
-                      : 'text-[#9CA3AF] hover:text-[#F4F5F7]'
+                      : 'text-[#B4BAC5] hover:text-[#F4F5F7]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-3">
-                    <span className="font-mono text-[11px] tabular-nums tracking-[0.14em] text-[#6B7280]">
+                    <span className="font-mono text-[11px] tabular-nums tracking-[0.12em] text-[#9CA3AF]">
                       0{idx + 1}
                     </span>
                     <span>{item.label}</span>
@@ -260,12 +265,12 @@ export function TopBar() {
             <div className="mt-2 pt-3 pb-1 border-t border-white/10 flex items-center justify-between text-[#F4F5F7]">
               <div className="inline-flex items-center gap-2.5">
                 <ApexLogo variant="mark" decorative className="h-3.5 w-auto" />
-                <span className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#9CA3AF]">
+                <span className="font-mono text-[11px] tracking-[0.12em] text-[#D1D5DB]">
                   APEX R-01
                 </span>
               </div>
-              <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#6B7280]">
-                CONCEPT STUDY
+              <span className="font-mono text-[11px] tracking-[0.1em] text-[#9CA3AF]">
+                Concept Study
               </span>
             </div>
           </div>

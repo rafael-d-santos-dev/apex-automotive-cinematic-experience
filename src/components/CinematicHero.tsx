@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown } from 'lucide-react';
 import { DESKTOP_FRAMES, MOBILE_FRAMES } from '../data/sequenceConfig';
 import { ApexLogo } from './ApexLogo';
 import {
@@ -27,35 +28,36 @@ const HERO_CAPTIONS: HeroCaption[] = [
   {
     id: 'opening',
     start: 0.0,
-    end: 0.14,
+    end: 0.16,
     title: 'APEX R-01',
-    subtitle: 'STUDIO SEQUENCE',
-    description: 'A metallic graphite coupe concept studied through continuous studio light.',
+    subtitle: 'Studio Sequence',
+    description:
+      'A metallic graphite coupe concept sculpted for unbroken studio light and quiet proportion.',
     desktopAlign: 'left',
     isPrimaryHeading: true,
   },
   {
     id: 'splitter',
     start: 0.24,
-    end: 0.36,
+    end: 0.37,
     title: 'Front Splitter',
-    subtitle: 'SCULPTED AIRFLOW',
+    subtitle: '01 · Front Architecture',
     desktopAlign: 'right',
   },
   {
     id: 'architecture',
-    start: 0.5,
-    end: 0.62,
+    start: 0.49,
+    end: 0.63,
     title: 'Forged Architecture',
-    subtitle: 'FORM IN DETAIL',
+    subtitle: '02 · Unsprung Poise',
     desktopAlign: 'left',
   },
   {
     id: 'rear-light',
-    start: 0.74,
+    start: 0.73,
     end: 0.86,
-    title: 'Rear Light Signature',
-    subtitle: 'RESTRAINED CRIMSON',
+    title: 'Rear Light Blade',
+    subtitle: '03 · Crimson Signature',
     desktopAlign: 'left',
   },
 ];
@@ -72,7 +74,7 @@ function getActiveCaptionIndex(progress: number): number {
 
 export function CinematicHero() {
   const trackRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const loaderRef = useRef<ProgressiveSequenceLoader | null>(null);
@@ -82,13 +84,13 @@ export function CinematicHero() {
   const [isReady, setIsReady] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [activeCaptionIdx, setActiveCaptionIdx] = useState<number>(0);
+  const [showScrollCue, setShowScrollCue] = useState<boolean>(true);
   const [isTailDissolve, setIsTailDissolve] = useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  // Render current progress onto the canvas
   const drawAtProgress = useCallback(
     (progress: number) => {
       const canvas = canvasRef.current;
@@ -116,6 +118,8 @@ export function CinematicHero() {
       if (!prefersReducedMotion) {
         const nextCaption = getActiveCaptionIndex(progress);
         setActiveCaptionIdx((prev) => (prev !== nextCaption ? nextCaption : prev));
+        const cueVisible = progress < 0.06;
+        setShowScrollCue((prev) => (prev !== cueVisible ? cueVisible : prev));
         const inTail = progress >= 0.86;
         setIsTailDissolve((prev) => (prev !== inTail ? inTail : prev));
       }
@@ -123,7 +127,6 @@ export function CinematicHero() {
     [prefersReducedMotion]
   );
 
-  // Size canvas sharply to viewport & devicePixelRatio
   const syncCanvasSize = useCallback(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
@@ -145,7 +148,6 @@ export function CinematicHero() {
     drawAtProgress(progressRef.current);
   }, [drawAtProgress]);
 
-  // Listen to prefers-reduced-motion changes
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleChange = () => {
@@ -153,6 +155,7 @@ export function CinematicHero() {
       if (mq.matches) {
         progressRef.current = 0;
         setActiveCaptionIdx(0);
+        setShowScrollCue(false);
         setIsTailDissolve(false);
       }
     };
@@ -160,7 +163,6 @@ export function CinematicHero() {
     return () => mq.removeEventListener('change', handleChange);
   }, []);
 
-  // Progressive master plate decode & initial/progressive frame baking
   useEffect(() => {
     const initialProfile: ViewportProfile =
       window.innerWidth >= 768 ? 'desktop' : 'mobile';
@@ -187,7 +189,6 @@ export function CinematicHero() {
     };
   }, [syncCanvasSize]);
 
-  // Keep canvas sized cleanly on resize / mobile dynamic bar changes
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -201,7 +202,6 @@ export function CinematicHero() {
     return () => observer.disconnect();
   }, [syncCanvasSize]);
 
-  // GSAP ScrollTrigger setup for Desktop and Mobile
   useEffect(() => {
     if (prefersReducedMotion || !trackRef.current || !stageRef.current) {
       return;
@@ -249,7 +249,7 @@ export function CinematicHero() {
   const resolvedCaptionIdx = prefersReducedMotion ? 0 : activeCaptionIdx;
 
   return (
-    <main
+    <section
       id="hero"
       ref={trackRef}
       className={
@@ -260,12 +260,10 @@ export function CinematicHero() {
       aria-label="APEX R-01 continuous studio camera sequence"
     >
       {/* Pinned Cinema Stage */}
-      <section
+      <div
         ref={stageRef}
         className="relative w-full h-[100dvh] overflow-hidden bg-transparent touch-pan-y"
-        aria-roledescription="cinematic automotive sequence"
       >
-        {/* Main GPU-composited Canvas Sequence */}
         <canvas
           ref={canvasRef}
           className={`absolute inset-0 w-full h-full block transition-opacity duration-500 ${
@@ -283,7 +281,7 @@ export function CinematicHero() {
           >
             <ApexLogo variant="mark" decorative className="h-7 w-auto mb-5 opacity-90" />
             <div className="w-40 h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent mb-6" />
-            <p className="font-display text-3xl md:text-5xl font-bold tracking-[0.16em] text-[#F4F5F7]">
+            <p className="font-display text-3xl md:text-5xl font-bold tracking-[0.14em] text-[#F4F5F7]">
               APEX R-01
             </p>
             {hasError && (
@@ -301,7 +299,7 @@ export function CinematicHero() {
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-32 md:h-36 bg-gradient-to-t from-[#050507]/85 via-[#050507]/38 to-transparent transition-opacity duration-500 motion-reduce:transition-none ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-36 md:h-40 bg-gradient-to-t from-[#050507]/85 via-[#050507]/40 to-transparent transition-opacity duration-500 motion-reduce:transition-none ${
             !prefersReducedMotion && isTailDissolve
               ? 'opacity-0'
               : !prefersReducedMotion && resolvedCaptionIdx === -1
@@ -323,7 +321,7 @@ export function CinematicHero() {
               <div
                 key={caption.id}
                 aria-hidden={caption.isPrimaryHeading ? undefined : !isActive}
-                className={`absolute bottom-8 left-5 right-5 md:bottom-10 md:left-12 md:right-12 flex flex-col ${
+                className={`apex-shell absolute inset-x-0 bottom-8 md:bottom-11 flex flex-col ${
                   isRight
                     ? 'items-start text-left md:items-end md:text-right'
                     : 'items-start text-left'
@@ -341,33 +339,48 @@ export function CinematicHero() {
                 >
                   <span
                     aria-hidden="true"
-                    className="h-[1px] w-4 bg-[#D91E2A]/85"
+                    className="h-[1px] w-4 bg-[#D91E2A]/90"
                   />
-                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CA3AF]">
+                  <p className="font-mono text-xs tracking-[0.12em] text-[#B4BAC5]">
                     {caption.subtitle}
                   </p>
                 </div>
 
                 {caption.isPrimaryHeading ? (
-                  <h1 className="mt-1.5 font-display text-[1.875rem] sm:text-3xl md:text-4xl font-semibold tracking-[0.1em] text-[#F4F5F7] leading-none">
+                  <h1 className="mt-1.5 font-display text-[2.25rem] sm:text-5xl md:text-[3.75rem] font-bold tracking-[0.04em] text-[#F4F5F7] leading-[0.94]">
                     {caption.title}
                   </h1>
                 ) : (
-                  <p className="mt-1.5 font-display text-[1.375rem] sm:text-2xl md:text-3xl font-semibold tracking-[0.06em] text-[#F4F5F7] leading-none">
+                  <p className="mt-1.5 font-display text-[1.5rem] sm:text-3xl md:text-4xl font-semibold tracking-[0.04em] text-[#F4F5F7] leading-none">
                     {caption.title}
                   </p>
                 )}
 
                 {caption.description && (
-                  <p className="mt-2 max-w-[34ch] sm:max-w-[44ch] text-sm md:text-[15px] leading-snug text-[#D1D5DB]">
+                  <p className="mt-2.5 max-w-[36ch] sm:max-w-[44ch] text-sm md:text-[15px] leading-relaxed text-[#D1D5DB]">
                     {caption.description}
                   </p>
                 )}
               </div>
             );
           })}
+
+          {/* Subtle opening scroll cue */}
+          {!prefersReducedMotion && (
+            <div
+              aria-hidden="true"
+              className={`apex-shell hidden md:flex items-center justify-end gap-2 absolute inset-x-0 bottom-11 transition-opacity duration-500 ${
+                showScrollCue ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <span className="font-mono text-xs tracking-[0.12em] text-[#B4BAC5]">
+                Scroll to explore
+              </span>
+              <ArrowDown className="w-3.5 h-3.5 text-[#D91E2A]" />
+            </div>
+          )}
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }

@@ -189,15 +189,12 @@ export function CinematicFooter() {
     <footer
       ref={footerRef}
       aria-label="APEX R-01 campaign signature"
-      className="relative w-full overflow-hidden bg-transparent text-[#F4F5F7] pt-20 pb-12 md:pt-14 lg:pt-16 md:pb-14"
+      className="relative w-full overflow-hidden bg-transparent text-[#F4F5F7] pt-8 pb-10 md:pt-10 md:pb-12"
     >
-      {/* Top architectural separator */}
-      <div aria-hidden="true" className="apex-hairline" />
-
       {/* Full-width Wordmark & Wheel Crossing Stage */}
       <div
         ref={stageRef}
-        className="apex-shell overflow-hidden py-6 md:pt-6 md:pb-10 lg:pt-8 lg:pb-10"
+        className="apex-shell overflow-hidden py-4 md:py-6"
       >
         <div className="relative flex items-center justify-center">
           {/* Dark Graphite Base Wordmark (decorative silhouette under wipe) */}
@@ -373,7 +370,7 @@ export function CinematicFooter() {
       {/* Post-Wheel Editorial Description & Project Identification */}
       <div
         ref={revealContentRef}
-        className="apex-shell mt-6 md:mt-8 will-change-[transform,opacity]"
+        className="apex-shell mt-4 md:mt-6 will-change-[transform,opacity]"
       >
         <p className="mx-auto max-w-lg text-center text-sm sm:text-[15px] md:text-base text-[#D1D5DB] leading-relaxed">
           APEX R-01 is a fictional automotive concept created as a portfolio
@@ -381,12 +378,12 @@ export function CinematicFooter() {
           motion.
         </p>
 
-        <div className="mt-12 md:mt-16 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left font-mono text-[11px] tracking-[0.14em] uppercase text-[#9CA3AF]">
+        <div className="mt-10 md:mt-12 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center sm:justify-between gap-3 text-center sm:text-left font-mono text-[11px] tracking-[0.12em] text-[#B4BAC5]">
           <span className="inline-flex items-center gap-2 text-[#F4F5F7]">
             <ApexLogo variant="full" decorative className="h-3.5 w-auto" />
-            <span className="text-[#9CA3AF]">R-01</span>
+            <span className="text-[#B4BAC5]">R-01</span>
           </span>
-          <span>FICTIONAL CONCEPT · PORTFOLIO PROJECT</span>
+          <span>Fictional Concept · Portfolio Study</span>
         </div>
       </div>
     </footer>

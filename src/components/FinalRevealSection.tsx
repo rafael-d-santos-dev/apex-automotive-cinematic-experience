@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp } from 'lucide-react';
-import { MASTER_PLATE_URL } from '../data/sequenceConfig';
+import { REAR_SIGNATURE_URL } from '../data/sequenceConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,9 +31,7 @@ export function FinalRevealSection() {
     const vehicleWrap = vehicleWrapRef.current;
     const redGlow = redGlowRef.current;
 
-    if (!section || !copy || !vehicleWrap || !redGlow) {
-      return;
-    }
+    if (!section || !copy || !vehicleWrap || !redGlow) return;
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
@@ -47,14 +45,14 @@ export function FinalRevealSection() {
 
       const setupReveal = (isDesktop: boolean) => {
         const startClip = isDesktop
-          ? 'circle(14% at 74% 48%)'
+          ? 'circle(15% at 72% 44%)'
           : 'inset(0% 0% 0% 24%)';
         const endClip = isDesktop
-          ? 'circle(120% at 74% 48%)'
+          ? 'circle(120% at 72% 44%)'
           : 'inset(0% 0% 0% 0%)';
 
         gsap.set(vehicleWrap, {
-          opacity: isDesktop ? 0.28 : 0.36,
+          opacity: isDesktop ? 0.3 : 0.38,
           y: isDesktop ? 10 : 6,
           clipPath: startClip,
         });
@@ -73,52 +71,21 @@ export function FinalRevealSection() {
 
         tl.to(
           vehicleWrap,
-          {
-            clipPath: endClip,
-            opacity: 1,
-            y: 0,
-            duration: 0.88,
-            ease: 'none',
-          },
+          { clipPath: endClip, opacity: 1, y: 0, duration: 0.88, ease: 'none' },
           0
         )
-          .to(
-            redGlow,
-            {
-              opacity: 1,
-              duration: 0.75,
-              ease: 'none',
-            },
-            0.1
-          )
-          .to(
-            copy,
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.5,
-              ease: 'none',
-            },
-            0.04
-          );
+          .to(redGlow, { opacity: 1, duration: 0.75, ease: 'none' }, 0.1)
+          .to(copy, { opacity: 1, y: 0, duration: 0.5, ease: 'none' }, 0.04);
       };
 
-      mm.add('(min-width: 768px)', () => {
-        setupReveal(true);
-      });
+      mm.add('(min-width: 768px)', () => setupReveal(true));
+      mm.add('(max-width: 767px)', () => setupReveal(false));
 
-      mm.add('(max-width: 767px)', () => {
-        setupReveal(false);
-      });
-
-      return () => {
-        mm.revert();
-      };
+      return () => mm.revert();
     }, sectionRef);
 
     return () => ctx.revert();
   }, [prefersReducedMotion]);
-
 
   const handleReturnToTop = () => {
     window.scrollTo({
@@ -132,41 +99,37 @@ export function FinalRevealSection() {
       id="reveal"
       ref={sectionRef}
       aria-labelledby="reveal-heading"
-      className="relative w-full overflow-hidden bg-transparent text-[#F4F5F7] flex flex-col justify-between pt-16 pb-10 md:pt-14 md:pb-10 lg:pt-16 lg:pb-12"
+      className="relative w-full overflow-hidden bg-transparent text-[#F4F5F7] flex flex-col justify-between pt-14 pb-6 md:pt-16 md:pb-8"
     >
-      {/* Top architectural separator */}
       <div aria-hidden="true" className="apex-hairline" />
 
       {/* Main Finale Composition */}
-      <div className="apex-shell my-auto flex flex-col md:flex-row md:items-center gap-8 md:gap-10 lg:gap-14">
-        {/* Left Editorial Column (Desktop) / Upper Content (Mobile) */}
+      <div className="apex-shell flex flex-col md:flex-row md:items-center gap-8 md:gap-10 lg:gap-14">
+        {/* Left Editorial Column */}
         <div
           ref={copyRef}
-          className="relative z-20 w-full md:w-[40%] lg:w-[33%] xl:w-[31%] shrink-0 will-change-transform"
+          className="relative z-20 w-full md:w-[40%] lg:w-[34%] xl:w-[32%] shrink-0 will-change-transform"
         >
-          <p className="apex-eyebrow">
-            04 · FINAL REVEAL
-          </p>
+          <p className="apex-eyebrow">04. Night Signature</p>
 
           <h2
             id="reveal-heading"
-            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.25rem] lg:text-[2.95rem] xl:text-[3.5rem]"
+            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.375rem] lg:text-[3rem] xl:text-[3.5rem]"
           >
             Presence in Every Line
           </h2>
 
           <p className="mt-4 max-w-[38ch] text-sm sm:text-[15px] lg:text-base leading-[1.6] text-[#D1D5DB]">
-            From the fastback roof arc and sculpted front-quarter forms to the
-            forged rear wheel and crimson light blade, each angle resolves into
-            quiet proportion and shadow.
+            As studio illumination dims around the fastback rear quarter, the
+            forged rear wheel, carbon diffuser, and glowing crimson light blade
+            resolve into quiet proportion and shadow.
           </p>
 
-          {/* Single Discreet Editorial Action */}
           <div className="mt-6">
             <button
               type="button"
               onClick={handleReturnToTop}
-              className={`group inline-flex items-center gap-2.5 min-h-[44px] py-2 pr-3 text-xs font-medium tracking-[0.12em] uppercase text-[#D1D5DB] hover:text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+              className={`group inline-flex items-center gap-2.5 min-h-[44px] py-2 pr-3 text-xs font-medium tracking-[0.08em] text-[#D1D5DB] hover:text-[#F4F5F7] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
                 prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
               }`}
             >
@@ -183,25 +146,24 @@ export function FinalRevealSection() {
           </div>
         </div>
 
-        {/* Right Rear-Quarter Visual Stage (Desktop) / Full-Bleed Lower 4:3 Stage (Mobile) */}
-        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[60%] lg:w-[67%] xl:w-[69%] md:-mr-10 lg:-mr-14">
-          <div className="relative w-full aspect-[4/3] md:aspect-[16/11] overflow-hidden bg-transparent">
+        {/* Right Rear-Quarter Visual Stage */}
+        <div className="relative -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-[60%] lg:w-[66%] xl:w-[68%] md:-mr-10 lg:-mr-14">
+          <div className="relative w-full aspect-[16/10] md:aspect-[16/9] overflow-hidden bg-transparent">
             <div
               ref={vehicleWrapRef}
               className="absolute inset-0 will-change-[transform,opacity,clip-path]"
             >
-              {/* Soft outer studio feathering into StudioAtmosphere (crimson peak + floor bounce) */}
-              <div className="w-full h-full [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.65)_6%,black_16%,black_91%,rgba(0,0,0,0.6)_96.5%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.65)_6%,black_16%,black_91%,rgba(0,0,0,0.6)_96.5%,transparent_100%)]">
-                <div className="relative w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_5%,black_14%,black_85%,rgba(0,0,0,0.58)_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_5%,black_14%,black_85%,rgba(0,0,0,0.58)_95%,transparent_100%)]">
+              <div className="w-full h-full [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.62)_6%,black_16%,black_91%,rgba(0,0,0,0.6)_96.5%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.62)_6%,black_16%,black_91%,rgba(0,0,0,0.6)_96.5%,transparent_100%)]">
+                <div className="relative w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.5)_10%,black_20%,black_85%,rgba(0,0,0,0.58)_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.5)_10%,black_20%,black_85%,rgba(0,0,0,0.58)_95%,transparent_100%)]">
                   {!imgFailed ? (
                     <img
-                      src={MASTER_PLATE_URL}
-                      alt="Low-key studio close crop of the APEX R-01 fastback roof line, rear quarter fender, rear forged wheel, and narrow glowing red rear light signature"
+                      src={REAR_SIGNATURE_URL}
+                      alt="Moody low-key rear three-quarter photograph of the APEX R-01 fastback rear haunch, forged rear wheel, carbon diffuser, and glowing crimson LED tail light blade"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
                       onError={() => setImgFailed(true)}
-                      className="w-full h-full object-cover object-[76%_48%] md:object-[78%_48%] origin-[76%_48%] md:origin-[78%_48%] scale-[1.18] md:scale-[1.24] brightness-[0.88] contrast-[1.08] select-none block"
+                      className="w-full h-full object-cover object-[60%_54%] select-none block"
                     />
                   ) : (
                     <div
@@ -211,24 +173,24 @@ export function FinalRevealSection() {
                     />
                   )}
 
-                  {/* Restrained left editorial legibility veil & subtle low-key studio falloff inside studio feathering */}
+                  {/* Top softbox attenuation & studio falloff */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507]/55 via-[#050507]/18 via-28% to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050507]/80 via-transparent via-[22%] to-[#050507]/50"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_48%,transparent_42%,rgba(5,5,7,0.48)_82%,rgba(5,5,7,0.7)_100%)]"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050507]/55 via-[#050507]/15 via-28% to-transparent"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Restrained red atmospheric glow emphasizing the existing rear light signature */}
+            {/* Restrained crimson ambient glow aligned with the rear LED blade */}
             <div
               ref={redGlowRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_24%_38%_at_74%_44%,rgba(217,30,42,0.22),rgba(217,30,42,0.06)_48%,transparent_94%)] will-change-[opacity]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_26%_40%_at_70%_44%,rgba(217,30,42,0.24),rgba(217,30,42,0.06)_48%,transparent_94%)] will-change-[opacity]"
             />
           </div>
         </div>

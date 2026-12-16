@@ -1,8 +1,6 @@
 import {
   CameraKeyframe,
-  DESKTOP_FRAMES,
   MASTER_PLATE_URL,
-  MOBILE_FRAMES,
   TOTAL_FRAMES,
 } from '../data/sequenceConfig';
 
@@ -262,17 +260,12 @@ export function renderCameraFrame(
 
 export class ProgressiveSequenceLoader {
   private source: HTMLImageElement | ImageBitmap | null = null;
-  private bakedDesktop: Array<HTMLCanvasElement | null> = new Array(TOTAL_FRAMES).fill(null);
-  private bakedMobile: Array<HTMLCanvasElement | null> = new Array(TOTAL_FRAMES).fill(null);
-  private loadedCount = 0;
-  private idleHandle: number | null = null;
-  private timeoutHandle: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
 
   async init(
-    initialProfile: ViewportProfile,
+    _initialProfile: ViewportProfile,
     onInitialReady: (source: HTMLImageElement | ImageBitmap) => void,
-    onProgress?: (bakedFrames: number, total: number) => void,
+    _onProgress?: (bakedFrames: number, total: number) => void,
     onError?: () => void
   ): Promise<void> {
     try {
@@ -306,15 +299,15 @@ export class ProgressiveSequenceLoader {
         this.source = img;
       }
 
-      if (this.destroyed) return;
+      if (this.destroyed) {
+        if (this.source && 'close' in this.source && typeof this.source.close === 'function') {
+          this.source.close();
+        }
+        this.source = null;
+        return;
+      }
 
-      // Bake only initial 3 frames immediately to avoid blank flash
-      this.bakeFrameSlice(initialProfile, 0, 3);
       onInitialReady(this.source);
-      onProgress?.(this.loadedCount, TOTAL_FRAMES);
-
-      // Progressively bake frames 4..18 in idle slices
-      this.scheduleProgressiveBaking(initialProfile, 3, onProgress);
     } catch {
       onError?.();
     }
@@ -324,88 +317,11 @@ export class ProgressiveSequenceLoader {
     return this.source;
   }
 
-  getBakedFrame(profile: ViewportProfile, indexZeroBased: number): HTMLCanvasElement | null {
-    const cache = profile === 'desktop' ? this.bakedDesktop : this.bakedMobile;
-    return cache[clamp(indexZeroBased, 0, TOTAL_FRAMES - 1)] ?? null;
-  }
-
-  private bakeFrameSlice(profile: ViewportProfile, startIdx: number, count: number): void {
-    if (!this.source) return;
-    const frames = profile === 'desktop' ? DESKTOP_FRAMES : MOBILE_FRAMES;
-    const cache = profile === 'desktop' ? this.bakedDesktop : this.bakedMobile;
-    const w = profile === 'desktop' ? 1280 : 540;
-    const h = profile === 'desktop' ? 720 : 960;
-
-    const end = Math.min(TOTAL_FRAMES, startIdx + count);
-    for (let i = startIdx; i < end; i++) {
-      if (cache[i]) continue;
-      const offscreen = document.createElement('canvas');
-      offscreen.width = w;
-      offscreen.height = h;
-      const ctx = offscreen.getContext('2d', { alpha: false });
-      if (ctx) {
-        const kf = frames[i];
-        renderCameraFrame(
-          ctx,
-          this.source,
-          w,
-          h,
-          {
-            cx: kf.cx,
-            cy: kf.cy,
-            zoom: kf.zoom,
-            tiltDeg: kf.tiltDeg,
-            vignette: kf.vignette,
-            specularShift: kf.specularShift,
-            redBloom: kf.redBloom,
-            frameIndex: kf.frame,
-          },
-          profile
-        );
-        cache[i] = offscreen;
-        this.loadedCount = Math.min(TOTAL_FRAMES, this.loadedCount + 1);
-      }
-    }
-  }
-
-  private scheduleProgressiveBaking(
-    profile: ViewportProfile,
-    nextIdx: number,
-    onProgress?: (bakedFrames: number, total: number) => void
-  ): void {
-    if (this.destroyed || nextIdx >= TOTAL_FRAMES) return;
-
-    const run = () => {
-      if (this.destroyed) return;
-      this.bakeFrameSlice(profile, nextIdx, 2);
-      onProgress?.(this.loadedCount, TOTAL_FRAMES);
-      if (nextIdx + 2 < TOTAL_FRAMES) {
-        this.scheduleProgressiveBaking(profile, nextIdx + 2, onProgress);
-      }
-    };
-
-    if (typeof window.requestIdleCallback === 'function') {
-      this.idleHandle = window.requestIdleCallback(run, { timeout: 250 });
-    } else {
-      this.timeoutHandle = globalThis.setTimeout(run, 32);
-    }
-  }
-
   destroy(): void {
     this.destroyed = true;
-    if (this.idleHandle !== null && typeof window.cancelIdleCallback === 'function') {
-      window.cancelIdleCallback(this.idleHandle);
-      this.idleHandle = null;
-    }
-    if (this.timeoutHandle !== null) {
-      globalThis.clearTimeout(this.timeoutHandle);
-      this.timeoutHandle = null;
-    }
     if (this.source && 'close' in this.source && typeof this.source.close === 'function') {
       this.source.close();
     }
     this.source = null;
-    this.bakedDesktop = [];
-    this.bakedMobile = [];
   }
 }

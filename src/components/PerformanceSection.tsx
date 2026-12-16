@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MASTER_PLATE_URL } from '../data/sequenceConfig';
+import { WIND_TUNNEL_URL } from '../data/sequenceConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
 type PerformanceMode = 'grand-touring' | 'track-focus';
-
-const MODE_NOTES: Record<PerformanceMode, string> = {
-  'grand-touring': 'Active framing: Grand Touring — wide ambient balance',
-  'track-focus': 'Active framing: Track Focus — closer crimson-lit stance',
-};
+type StudioLightingMode = 'zenith-key' | 'crimson-track';
 
 const DESKTOP_LIQUID_MEDIA_QUERY =
   '(min-width: 768px) and (any-hover: hover) and (any-pointer: fine)';
@@ -24,7 +20,7 @@ const LIQUID_MASK_IMAGE = [
 const LIQUID_OPTICAL_SHEEN_STYLE = {
   backgroundImage: [
     'radial-gradient(ellipse 185px 96px at calc(var(--lx1, -999) * 1px) calc(var(--ly1, -999) * 1px), rgba(226, 232, 240, 0.16) 0%, rgba(244, 245, 247, 0.06) 45%, transparent 82%)',
-    'radial-gradient(ellipse 128px 70px at calc(var(--lx2, -999) * 1px) calc(var(--ly2, -999) * 1px), rgba(217, 30, 42, 0.14) 0%, rgba(217, 30, 42, 0.04) 48%, transparent 80%)',
+    'radial-gradient(ellipse 128px 70px at calc(var(--lx2, -999) * 1px) calc(var(--ly2, -999) * 1px), rgba(217, 30, 42, 0.16) 0%, rgba(217, 30, 42, 0.04) 48%, transparent 80%)',
   ].join(', '),
 } as const;
 
@@ -47,6 +43,7 @@ export function PerformanceSection() {
   const lightSweepRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<PerformanceMode>('grand-touring');
+  const [lighting, setLighting] = useState<StudioLightingMode>('zenith-key');
   const [imgFailed, setImgFailed] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -81,9 +78,7 @@ export function PerformanceSection() {
     const panLayer = panLayerRef.current;
     const lightSweep = lightSweepRef.current;
 
-    if (!section || !heading || !stageClip || !panLayer || !lightSweep) {
-      return;
-    }
+    if (!section || !heading || !stageClip || !panLayer || !lightSweep) return;
 
     const syncRevealPan = () => {
       if (revealPanRef.current) {
@@ -105,7 +100,7 @@ export function PerformanceSection() {
 
       const setupTimeline = (panStart: number, panEnd: number, isDesktop: boolean) => {
         gsap.set(stageClip, {
-          clipPath: isDesktop ? 'inset(7% 0% 7% 0%)' : 'inset(5% 0% 5% 0%)',
+          clipPath: isDesktop ? 'inset(6% 0% 6% 0%)' : 'inset(4% 0% 4% 0%)',
           opacity: 0.72,
         });
         gsap.set(panLayer, { x: panStart });
@@ -125,83 +120,37 @@ export function PerformanceSection() {
 
         tl.to(
           stageClip,
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            opacity: 1,
-            ease: 'none',
-            duration: 0.48,
-          },
+          { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, ease: 'none', duration: 0.48 },
           0
         )
           .to(
             panLayer,
-            {
-              x: panEnd,
-              ease: 'none',
-              duration: 0.9,
-              onUpdate: syncRevealPan,
-            },
+            { x: panEnd, ease: 'none', duration: 0.9, onUpdate: syncRevealPan },
             0.05
           )
-          .to(
-            heading,
-            {
-              y: 0,
-              opacity: 1,
-              ease: 'none',
-              duration: 0.45,
-            },
-            0.04
-          )
-          .to(
-            lightSweep,
-            {
-              xPercent: 40,
-              opacity: 0.85,
-              ease: 'none',
-              duration: 0.48,
-            },
-            0.15
-          )
-          .to(
-            lightSweep,
-            {
-              opacity: 0.28,
-              ease: 'none',
-              duration: 0.37,
-            },
-            0.63
-          );
+          .to(heading, { y: 0, opacity: 1, ease: 'none', duration: 0.45 }, 0.04)
+          .to(lightSweep, { xPercent: 40, opacity: 0.85, ease: 'none', duration: 0.48 }, 0.15)
+          .to(lightSweep, { opacity: 0.28, ease: 'none', duration: 0.37 }, 0.63);
       };
 
-      mm.add('(min-width: 768px)', () => {
-        setupTimeline(14, -14, true);
-      });
+      mm.add('(min-width: 768px)', () => setupTimeline(14, -14, true));
+      mm.add('(max-width: 767px)', () => setupTimeline(8, -8, false));
 
-      mm.add('(max-width: 767px)', () => {
-        setupTimeline(8, -8, false);
-      });
-
-      return () => {
-        mm.revert();
-      };
+      return () => mm.revert();
     }, sectionRef);
 
     return () => ctx.revert();
   }, [prefersReducedMotion]);
 
-  // Desktop-only Liquid Cursor Reveal lifecycle with on-demand gsap.ticker
+  // Desktop-only Liquid Cursor Reveal lifecycle
   useEffect(() => {
     const stageClip = stageClipRef.current;
     const panLayer = panLayerRef.current;
     const revealLayer = revealLayerRef.current;
     const revealPan = revealPanRef.current;
 
-    if (!canUseLiquid || !stageClip || !revealLayer) {
-      return;
-    }
+    if (!canUseLiquid || !stageClip || !revealLayer) return;
 
-    // Ensure reveal pan matches current scroll-linked panLayer position immediately
     if (panLayer && revealPan) {
       revealPan.style.transform = panLayer.style.transform;
     }
@@ -264,7 +213,6 @@ export function PerformanceSection() {
       vx += (instVx - vx) * kVel;
       vy += (instVy - vy) * kVel;
 
-      // Subtle directional velocity stretching for organic liquid feel
       const absVx = Math.min(28, Math.abs(vx));
       const absVy = Math.min(28, Math.abs(vy));
       const stretchX = Math.min(0.26, absVx * 0.011);
@@ -315,7 +263,6 @@ export function PerformanceSection() {
       const rect = stageClip.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return false;
 
-      // Compensate for FlythroughChapter wrapper scale so coordinates match unscaled stage pixels
       const scaleX = stageClip.clientWidth > 0 ? stageClip.clientWidth / rect.width : 1;
       const scaleY = stageClip.clientHeight > 0 ? stageClip.clientHeight / rect.height : 1;
 
@@ -407,10 +354,14 @@ export function PerformanceSection() {
   }, [canUseLiquid]);
 
   const isTrackFocus = mode === 'track-focus';
-  const modeNote = MODE_NOTES[mode];
+  const isCrimsonLight = lighting === 'crimson-track';
   const transitionClass = prefersReducedMotion
     ? 'transition-none'
     : 'transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]';
+
+  const statusSummary = `Framing: ${
+    isTrackFocus ? 'Track Focus' : 'Grand Touring'
+  } · Studio Light: ${isCrimsonLight ? 'Crimson Track' : 'Zenith Key'}`;
 
   return (
     <section
@@ -419,142 +370,154 @@ export function PerformanceSection() {
       aria-labelledby="performance-heading"
       className="apex-section"
     >
-      {/* Subtle top hairline separator */}
       <div aria-hidden="true" className="apex-hairline" />
 
-      <div className="apex-shell flex flex-col md:grid md:grid-cols-[1fr_auto] md:items-end gap-x-8">
+      <div className="apex-shell flex flex-col lg:grid lg:grid-cols-[1fr_auto] lg:items-end gap-x-8">
         {/* Editorial Header */}
-        <div
-          ref={headingRef}
-          className="order-1 max-w-2xl will-change-transform"
-        >
-          <p className="apex-eyebrow">
-            03 · PERFORMANCE
-          </p>
+        <div ref={headingRef} className="order-1 max-w-2xl will-change-transform">
+          <p className="apex-eyebrow">03. Aerodynamic Study</p>
 
           <h2
             id="performance-heading"
-            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.25rem] lg:text-[2.95rem] xl:text-[3.5rem]"
+            className="mt-3 apex-heading text-[1.875rem] sm:text-[2.125rem] md:text-[2.5rem] lg:text-[3rem] xl:text-[3.5rem]"
           >
             Intent Shaped in Motion
           </h2>
 
           <p className="mt-4 max-w-[54ch] text-sm sm:text-[15px] lg:text-base leading-[1.6] text-[#D1D5DB]">
-            Two visual framing studies show how light alters the coupe’s
-            low-slung silhouette—contrasting the wide, composed balance of Grand
-            Touring with the tighter stance and subtle crimson accent of Track
-            Focus.
+            Inside the wind-tunnel pavilion, adjust framing and overhead studio
+            illumination to examine how airflow vectors wrap the front splitter,
+            greenhouse, and rear haunch.
           </p>
         </div>
 
-        {/* Minimal Two-State Calibration Selector (Directly above visual stage on mobile, header-right on desktop) */}
-        <div className="order-2 mt-5 md:mt-0 md:justify-self-end md:self-end shrink-0">
-          <div
-            role="group"
-            aria-label="Visual performance character mode"
-            className="inline-flex items-center gap-7"
-          >
+        {/* Dual Interactive Controls: Framing + Studio Lighting */}
+        <div className="order-2 mt-6 lg:mt-0 lg:justify-self-end lg:self-end flex flex-wrap items-center gap-6 shrink-0">
+          {/* Framing Selector */}
+          <div role="group" aria-label="Framing mode" className="inline-flex items-center gap-5">
             <button
               type="button"
-              aria-pressed={mode === 'grand-touring'}
+              aria-pressed={!isTrackFocus}
               onClick={() => setMode('grand-touring')}
-              className={`relative min-h-[44px] py-2 text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+              className={`relative min-h-[44px] py-2 text-xs font-medium tracking-[0.06em] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
                 prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
-              } ${
-                mode === 'grand-touring'
-                  ? 'text-[#F4F5F7]'
-                  : 'text-[#9CA3AF] hover:text-[#F4F5F7]'
-              }`}
+              } ${!isTrackFocus ? 'text-[#F4F5F7]' : 'text-[#B4BAC5] hover:text-[#F4F5F7]'}`}
             >
               <span>Grand Touring</span>
               <span
                 aria-hidden="true"
                 className={`absolute left-0 right-0 bottom-1 h-[1.5px] bg-[#D91E2A] origin-left ${
                   prefersReducedMotion ? 'transition-none' : 'transition-transform duration-200'
-                } ${mode === 'grand-touring' ? 'scale-x-100' : 'scale-x-0'}`}
+                } ${!isTrackFocus ? 'scale-x-100' : 'scale-x-0'}`}
               />
             </button>
 
             <button
               type="button"
-              aria-pressed={mode === 'track-focus'}
+              aria-pressed={isTrackFocus}
               onClick={() => setMode('track-focus')}
-              className={`relative min-h-[44px] py-2 text-xs font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
+              className={`relative min-h-[44px] py-2 text-xs font-medium tracking-[0.06em] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D91E2A] ${
                 prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
-              } ${
-                mode === 'track-focus'
-                  ? 'text-[#F4F5F7]'
-                  : 'text-[#9CA3AF] hover:text-[#F4F5F7]'
-              }`}
+              } ${isTrackFocus ? 'text-[#F4F5F7]' : 'text-[#B4BAC5] hover:text-[#F4F5F7]'}`}
             >
               <span>Track Focus</span>
               <span
                 aria-hidden="true"
                 className={`absolute left-0 right-0 bottom-1 h-[1.5px] bg-[#D91E2A] origin-left ${
                   prefersReducedMotion ? 'transition-none' : 'transition-transform duration-200'
-                } ${mode === 'track-focus' ? 'scale-x-100' : 'scale-x-0'}`}
+                } ${isTrackFocus ? 'scale-x-100' : 'scale-x-0'}`}
               />
+            </button>
+          </div>
+
+          <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-white/15" />
+
+          {/* Studio Lighting Selector */}
+          <div
+            role="group"
+            aria-label="Studio lighting temperature"
+            className="inline-flex items-center p-1 border border-white/15 bg-[#0B0C0F]/80"
+          >
+            <button
+              type="button"
+              aria-pressed={!isCrimsonLight}
+              onClick={() => setLighting('zenith-key')}
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A] ${
+                prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
+              } ${
+                !isCrimsonLight
+                  ? 'bg-white/12 text-[#F4F5F7]'
+                  : 'text-[#B4BAC5] hover:text-[#F4F5F7]'
+              }`}
+            >
+              Zenith Key
+            </button>
+            <button
+              type="button"
+              aria-pressed={isCrimsonLight}
+              onClick={() => setLighting('crimson-track')}
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-medium tracking-[0.04em] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D91E2A] ${
+                prefersReducedMotion ? 'transition-none' : 'transition-colors duration-150'
+              } ${
+                isCrimsonLight
+                  ? 'bg-[#D91E2A]/25 text-[#F4F5F7]'
+                  : 'text-[#B4BAC5] hover:text-[#F4F5F7]'
+              }`}
+            >
+              Crimson Track
             </button>
           </div>
         </div>
 
-        {/* Panoramic Visual Stage: 16:10 Mobile / ~21:9 Desktop */}
-        <div className="order-3 mt-4 md:col-span-2 md:mt-10 -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-full">
+        {/* Panoramic Wind-Tunnel Stage */}
+        <div className="order-3 mt-5 lg:col-span-2 md:mt-10 -mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-full">
           <div
             ref={stageClipRef}
             className="relative w-full aspect-[16/10] md:aspect-[21/9] overflow-hidden bg-transparent will-change-[clip-path,opacity]"
           >
-            {/* Stationary studio feathering masks around panLayerRef and stage atmospheric overlays (keeps stageClipRef bounds 100% pure for Liquid Cursor) */}
             <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.72)_3%,black_8%,black_92%,rgba(0,0,0,0.72)_97%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.72)_3%,black_8%,black_92%,rgba(0,0,0,0.72)_97%,transparent_100%)]">
-              <div className="relative w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_4%,black_10%,black_88%,rgba(0,0,0,0.6)_95%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.72)_4%,black_10%,black_88%,rgba(0,0,0,0.6)_95%,transparent_100%)]">
-                {/* Scroll-linked horizontal pan wrapper (isolated from mode scale) */}
-                <div
-                  ref={panLayerRef}
-                  className="absolute inset-0 will-change-transform"
-                >
-                  {/* Mode-linked visual scale & framing wrapper */}
+              <div className="relative w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.45)_11%,black_22%,black_88%,rgba(0,0,0,0.6)_96%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.45)_11%,black_22%,black_88%,rgba(0,0,0,0.6)_96%,transparent_100%)]">
+                <div ref={panLayerRef} className="absolute inset-0 will-change-transform">
                   <div
-                    style={{ transformOrigin: '56% 52%' }}
+                    style={{ transformOrigin: '48% 58%' }}
                     className={`w-full h-full will-change-transform ${transitionClass} ${
                       isTrackFocus
-                        ? 'scale-[1.102] md:scale-[1.123]'
-                        : 'scale-[1.06] md:scale-[1.08]'
+                        ? 'scale-[1.12] md:scale-[1.15]'
+                        : 'scale-[1.03] md:scale-[1.05]'
                     }`}
                   >
                     {!imgFailed ? (
                       <img
-                        src={MASTER_PLATE_URL}
-                        alt="Panoramic studio profile of the APEX R-01 metallic graphite sports coupe showing its full low-slung silhouette, forged wheels, and narrow red rear light blade"
+                        src={WIND_TUNNEL_URL}
+                        alt="Wide cinematic front three-quarter photograph of the APEX R-01 inside a dark architectural wind-tunnel pavilion with turbine fans and linear floor lighting"
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgFailed(true)}
-                        style={{ objectPosition: '50% 54%' }}
+                        style={{ objectPosition: '50% 58%' }}
                         className="w-full h-full object-cover select-none block"
                       />
                     ) : (
                       <div
                         role="img"
-                        aria-label="APEX R-01 panoramic obsidian studio fallback"
+                        aria-label="APEX R-01 wind-tunnel studio fallback"
                         className="w-full h-full bg-[radial-gradient(ellipse_at_50%_50%,rgba(64,70,84,0.34),#0B0C0F_68%,transparent)]"
                       />
                     )}
                   </div>
                 </div>
 
-                {/* Subtle soft studio-light sweep linked to scroll */}
+                {/* Scroll-linked overhead softbox glint sweep */}
                 <div
                   ref={lightSweepRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-[65%] bg-[radial-gradient(ellipse_at_50%_75%,rgba(226,232,240,0.09),rgba(226,232,240,0.02)_45%,transparent_75%)] will-change-transform"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[65%] bg-[radial-gradient(ellipse_at_50%_75%,rgba(226,232,240,0.11),rgba(226,232,240,0.02)_45%,transparent_75%)] will-change-transform"
                 />
 
-                {/* Atmospheric darkening & edge blend (deepens slightly in Track Focus) */}
+                {/* Top ceiling softbox blend & perimeter vignette */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507]/60 via-transparent to-[#050507]/45 ${transitionClass} ${
-                    isTrackFocus ? 'opacity-100' : 'opacity-75'
-                  }`}
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050507]/85 via-transparent via-[24%] to-[#050507]/60 ${transitionClass}`}
                 />
                 <div
                   aria-hidden="true"
@@ -563,17 +526,48 @@ export function PerformanceSection() {
                   }`}
                 />
 
-                {/* Track Focus restrained crimson accent near existing rear red light signature */}
+                {/* Lighting temperature response: Zenith Key cool sheen vs Crimson Track rear/floor glow */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_84%_46%,rgba(217,30,42,0.18),rgba(217,30,42,0.05)_24%,transparent_48%)] ${transitionClass} ${
-                    isTrackFocus ? 'opacity-100' : 'opacity-0'
+                  className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_42%_at_50%_18%,rgba(226,232,240,0.14),transparent_70%)] ${transitionClass} ${
+                    isCrimsonLight ? 'opacity-10' : 'opacity-85'
                   }`}
                 />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_56%_at_68%_56%,rgba(217,30,42,0.22),rgba(217,30,42,0.06)_44%,transparent_76%)] ${transitionClass} ${
+                    isCrimsonLight ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+
+                {/* Subtle aerodynamic streamline vectors synchronized with lighting state */}
+                <svg
+                  viewBox="0 0 1400 600"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 w-full h-full ${transitionClass} ${
+                    isCrimsonLight ? 'opacity-75' : 'opacity-30'
+                  }`}
+                >
+                  <path
+                    d="M 120 350 C 380 280, 680 232, 1280 250"
+                    stroke={isCrimsonLight ? '#D91E2A' : '#F4F5F7'}
+                    strokeOpacity="0.48"
+                    strokeWidth="1.2"
+                    strokeDasharray="8 8"
+                  />
+                  <path
+                    d="M 160 445 C 440 420, 820 398, 1260 402"
+                    stroke="#F4F5F7"
+                    strokeOpacity="0.32"
+                    strokeWidth="1"
+                  />
+                </svg>
               </div>
             </div>
 
-            {/* Desktop Fine-Pointer Liquid Cursor Reveal Layer (stacked above dark scrims, hidden & inert unless active) */}
+            {/* Desktop Fine-Pointer Liquid Cursor Reveal Layer */}
             {canUseLiquid && (
               <div
                 ref={revealLayerRef}
@@ -581,34 +575,31 @@ export function PerformanceSection() {
                 style={LIQUID_LAYER_STYLE}
                 className="pointer-events-none select-none absolute inset-0 overflow-hidden"
               >
-                {/* Mirrored pan & mode scale wrapper for exact vehicle registration */}
                 <div ref={revealPanRef} className="absolute inset-0">
                   <div
-                    style={{ transformOrigin: '56% 52%' }}
+                    style={{ transformOrigin: '48% 58%' }}
                     className={`w-full h-full ${transitionClass} ${
                       isTrackFocus
-                        ? 'scale-[1.102] md:scale-[1.123]'
-                        : 'scale-[1.06] md:scale-[1.08]'
+                        ? 'scale-[1.12] md:scale-[1.15]'
+                        : 'scale-[1.03] md:scale-[1.05]'
                     }`}
                   >
                     <img
-                      src={MASTER_PLATE_URL}
+                      src={WIND_TUNNEL_URL}
                       alt=""
                       referrerPolicy="no-referrer"
                       decoding="async"
-                      style={{ objectPosition: '50% 54%' }}
-                      className="w-full h-full object-cover select-none block brightness-[1.52] contrast-[0.95] saturate-[1.12]"
+                      style={{ objectPosition: '50% 58%' }}
+                      className="w-full h-full object-cover select-none block brightness-[1.45] contrast-[0.98] saturate-[1.14]"
                     />
                   </div>
                 </div>
 
-                {/* Cursor-following directional studio reflection clipped inside the liquid aperture */}
                 <div
                   style={LIQUID_OPTICAL_SHEEN_STYLE}
                   className="pointer-events-none absolute inset-0 mix-blend-screen"
                 />
 
-                {/* Restrained aerodynamic wind-tunnel datum lines visible only within the liquid aperture */}
                 <svg
                   viewBox="0 0 1400 600"
                   fill="none"
@@ -616,77 +607,24 @@ export function PerformanceSection() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 w-full h-full"
                 >
-                  <path
-                    d="M 40 198 C 340 190, 720 182, 1360 194"
-                    stroke="#F4F5F7"
-                    strokeOpacity="0.34"
-                    strokeWidth="1.05"
-                    strokeDasharray="7 7"
-                  />
-                  <path
-                    d="M 80 284 C 420 276, 860 272, 1340 284"
-                    stroke="#F4F5F7"
-                    strokeOpacity="0.42"
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M 860 258 C 1020 250, 1180 252, 1340 264"
-                    stroke="#D91E2A"
-                    strokeOpacity="0.62"
-                    strokeWidth="1.3"
-                  />
-                  <path
-                    d="M 60 398 C 440 396, 920 398, 1340 396"
-                    stroke="#9CA3AF"
-                    strokeOpacity="0.32"
-                    strokeWidth="1"
-                    strokeDasharray="5 8"
-                  />
-                  <line
-                    x1="60"
-                    y1="462"
-                    x2="1340"
-                    y2="462"
-                    stroke="#F4F5F7"
-                    strokeOpacity="0.22"
-                    strokeWidth="0.9"
-                  />
-                  <line
-                    x1="385"
-                    y1="140"
-                    x2="385"
-                    y2="480"
-                    stroke="#F4F5F7"
-                    strokeOpacity="0.18"
-                    strokeWidth="0.85"
-                    strokeDasharray="3 6"
-                  />
-                  <line
-                    x1="1015"
-                    y1="140"
-                    x2="1015"
-                    y2="480"
-                    stroke="#F4F5F7"
-                    strokeOpacity="0.18"
-                    strokeWidth="0.85"
-                    strokeDasharray="3 6"
-                  />
+                  <path d="M 80 290 C 390 245, 760 220, 1320 242" stroke="#F4F5F7" strokeOpacity="0.42" strokeWidth="1.15" strokeDasharray="7 7" />
+                  <path d="M 120 365 C 440 330, 860 310, 1310 326" stroke="#D91E2A" strokeOpacity="0.72" strokeWidth="1.35" />
+                  <path d="M 140 468 C 460 452, 880 448, 1300 452" stroke="#9CA3AF" strokeOpacity="0.38" strokeWidth="1" />
                 </svg>
 
-                {/* Subtle outer perimeter blend so frame edges stay integrated into #050507 */}
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,transparent_64%,rgba(5,5,7,0.58)_100%)]" />
               </div>
             )}
           </div>
         </div>
 
-        {/* Quiet Minimal Lower Note & Conceptual Disclosure */}
-        <div className="order-4 mt-5 md:mt-6 md:col-span-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] tracking-[0.03em] text-[#9CA3AF]">
-          <p className="font-mono text-[11px] tracking-[0.06em] text-[#D1D5DB]/85">
-            {modeNote}
+        {/* Clean Accessible State Readout & Conceptual Disclosure */}
+        <div className="order-4 mt-5 md:mt-6 lg:col-span-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#B4BAC5]">
+          <p aria-live="polite" className="font-mono text-[11px] tracking-[0.06em] text-[#D1D5DB]">
+            {statusSummary}
           </p>
-          <p>
-            Conceptual study — no verified test data or production claims.
+          <p className="text-[11px] text-[#9CA3AF]">
+            Conceptual wind-tunnel study — non-production specifications.
           </p>
         </div>
       </div>

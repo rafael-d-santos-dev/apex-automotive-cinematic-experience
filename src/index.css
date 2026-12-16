@@ -11,10 +11,10 @@
   --apex-surface: #0b0c0f;
   --apex-section-bg: transparent;
   --apex-ink: #f4f5f7;
-  --apex-ink-muted: #9ca3af;
-  --apex-ink-subtle: #6b7280;
+  --apex-ink-muted: #b4bac5;
+  --apex-ink-subtle: #9ca3af;
   --apex-accent: #d91e2a;
-  --apex-hairline: rgba(244, 245, 247, 0.055);
+  --apex-hairline: rgba(244, 245, 247, 0.065);
   --apex-heading-size: clamp(2.25rem, 3.7vw, 3.65rem);
 }
 
@@ -47,13 +47,13 @@
 
   @media (min-width: 768px) {
     .apex-section {
-      padding-block: 7rem;
+      padding-block: 6.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .apex-section {
-      padding-block: 8.75rem;
+      padding-block: 8rem;
     }
   }
 
@@ -93,10 +93,9 @@
 
   .apex-eyebrow {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: var(--apex-ink-muted);
   }
 

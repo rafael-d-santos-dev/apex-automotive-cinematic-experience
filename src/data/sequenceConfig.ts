@@ -1,6 +1,14 @@
 import masterPlateUrl from '../assets/images/apex_r01_master_plate_1795004771040.jpg';
+import sideProfileUrl from '../assets/images/apex_side_profile_1797442412941.jpg';
+import wheelMacroUrl from '../assets/images/apex_wheel_macro_1797442419267.jpg';
+import windTunnelUrl from '../assets/images/apex_wind_tunnel_1797442414272.jpg';
+import rearSignatureUrl from '../assets/images/apex_rear_signature_1797442414869.jpg';
 
 export const MASTER_PLATE_URL = masterPlateUrl;
+export const SIDE_PROFILE_URL = sideProfileUrl;
+export const WHEEL_MACRO_URL = wheelMacroUrl;
+export const WIND_TUNNEL_URL = windTunnelUrl;
+export const REAR_SIGNATURE_URL = rearSignatureUrl;
 
 export const TOTAL_FRAMES = 18;
 

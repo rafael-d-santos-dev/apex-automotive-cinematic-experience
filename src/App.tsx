@@ -14,19 +14,21 @@ export default function App() {
       <StudioAtmosphere />
       <TopBar />
       <div className="relative z-10">
-        <CinematicHero />
-        <FlythroughChapter mode="entry">
-          <DesignSection />
-        </FlythroughChapter>
-        <FlythroughChapter>
-          <EngineeringSection />
-        </FlythroughChapter>
-        <FlythroughChapter>
-          <PerformanceSection />
-        </FlythroughChapter>
-        <FlythroughChapter mode="finale">
-          <FinalRevealSection />
-        </FlythroughChapter>
+        <main id="main-content">
+          <CinematicHero />
+          <FlythroughChapter mode="entry">
+            <DesignSection />
+          </FlythroughChapter>
+          <FlythroughChapter>
+            <EngineeringSection />
+          </FlythroughChapter>
+          <FlythroughChapter>
+            <PerformanceSection />
+          </FlythroughChapter>
+          <FlythroughChapter mode="finale">
+            <FinalRevealSection />
+          </FlythroughChapter>
+        </main>
         <CinematicFooter />
       </div>
     </>
