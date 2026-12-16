@@ -2,9 +2,9 @@
 
 A premium cinematic automotive web experience built around the fictional APEX R-01 sports coupe.
 
-APEX explores how a single photographic asset can become the foundation for an immersive digital product presentation through scroll-driven camera movement, editorial composition, SVG detailing, and carefully controlled motion.
+APEX combines a custom 2D image-sequence hero engine with dedicated multi-angle studio photography, editorial chapter composition, interactive SVG detailing, and scroll-reactive studio lighting.
 
-Rather than relying on real-time 3D rendering, the experience uses a custom 2D image-sequence engine to create the impression of a continuous cinematic camera journey.
+Rather than relying on real-time 3D rendering, the opening sequence uses a custom Canvas 2D engine to interpolate smoothly across a master studio plate, transitioning seamlessly into chapter-specific studio plates framed inside a continuous dark architectural environment.
 
 > **Portfolio Concept:** APEX R-01 is a fictional vehicle created for this project. All vehicle details and material descriptions are conceptual. This project does not represent a real production vehicle or verified automotive specifications.
 
@@ -16,11 +16,11 @@ Rather than relying on real-time 3D rendering, the experience uses a custom 2D i
 
 A single-page experience featuring:
 
-- A scroll-controlled cinematic opening sequence.
-- Editorial design and engineering presentations.
-- Interactive visual performance modes.
-- A dramatic final reveal.
-- A custom animated brand signature.
+- A frosted-glass 3-zone top navigation bar with a custom geometric `APEX` brand lockup.
+- A scroll-controlled 18-keyframe Canvas 2D cinematic opening sequence.
+- Four dedicated studio chapters (`Exterior Proportion`, `Engineering Architecture`, `Aerodynamic Study`, and `Night Signature`).
+- Interactive subsystem focus, 3D technical spec board flip, framing/lighting toggles, and desktop Liquid Cursor inspection.
+- A custom forged-wheel wipe animation revealing the APEX wordmark in the footer.
 
 ---
 
@@ -33,89 +33,87 @@ The visual identity follows a restrained premium automotive aesthetic.
 | Primary background | `#050507` |
 | Secondary surface | `#0B0C0F` |
 | Primary text | `#F4F5F7` |
-| Secondary text | `#9CA3AF` |
+| Muted body text | `#B4BAC5` |
+| Subtle technical labels | `#9CA3AF` |
 | Accent | `#D91E2A` |
 | Display typography | Barlow Condensed |
 | Interface typography | Plus Jakarta Sans |
 | Technical labels | JetBrains Mono |
+| Brand identity | Custom `ApexLogo` SVG mark, wordmark & `public/favicon.svg` |
 
-The visual language combines oversized editorial typography, dark studio imagery, precise red accents, minimal controls, and cinematic transitions.
+The visual language combines oversized editorial typography, multi-angle dark studio imagery, restrained crimson accents, hairline dividers, and cinematic scroll transitions.
 
-The goal is to make each section feel like a deliberate chapter in a product launch film rather than a conventional landing page.
+The goal is to make each section feel like a deliberate chapter in an architectural automotive design study rather than a conventional landing page.
 
 ---
 
 ## Experience Overview
 
-### 01 — Cinematic Hero
+### Top Navigation (`TopBar`)
 
-The opening sequence introduces the APEX R-01 through a continuous scroll-controlled camera experience.
+A fixed, borderless frosted-glass header on desktop (`md:bg-[#050507]/68 md:backdrop-blur-md`) organized into three balanced zones:
 
-A custom Canvas 2D renderer interpolates between 18 camera keyframes, creating controlled changes in framing, zoom, tilt, and visual atmosphere.
+- Left: Custom `ApexLogo` vector mark + wordmark returning to top.
+- Center: Four single-line chapter links (`Design`, `Engineering`, `Performance`, `Reveal`) with scroll-tracked active underline indicators.
+- Right: `Final Study` quick-jump action on desktop and an accessible 44px mobile drawer trigger.
 
-Four editorial captions accompany the sequence:
+### Cinematic Hero (`CinematicHero`)
 
-- APEX R-01
-- Front Splitter
-- Forged Architecture
-- Rear Light Signature
+The opening sequence introduces the APEX R-01 through a continuous scroll-pinned Canvas 2D camera journey built from the master studio plate.
+
+A custom renderer interpolates between 18 camera keyframes (`DESKTOP_FRAMES` and `MOBILE_FRAMES`), creating controlled shifts in framing, zoom, camera roll, specular softbox sweep, and crimson ambient bloom, followed by a lower-edge alpha dissolve (`0.86 -> 1.00`) into the shared studio atmosphere.
+
+Four synchronized editorial captions accompany the sequence:
+
+- `APEX R-01` (with desktop `Scroll to explore` opening cue)
+- `Front Splitter` (`01 · Front Architecture`)
+- `Forged Architecture` (`02 · Unsprung Poise`)
+- `Rear Light Blade` (`03 · Crimson Signature`)
 
 Desktop and mobile use independently art-directed camera profiles.
 
-### 02 — Design
+### 01. Exterior Proportion (`DesignSection`)
 
 **Sculpted for Unbroken Air**
 
-An exploration of the vehicle's visual silhouette through animated SVG contours and image composition.
+An orthogonal full-width lateral silhouette study backed by a dedicated side-profile studio plate (`apex_side_profile_1797442412941.jpg`).
 
-The section highlights three conceptual design elements:
+An aligned `1600×900` inline SVG contour overlay traces three design lines synchronized with scroll, paired with an interactive three-column proportion strip below (`01 Roof Arc`, `02 Shoulder Line`, `03 Rear Signature`) whose items emphasize their corresponding vector line on hover.
 
-- Roof Arc
-- Shoulder Line
-- Rear Signature
-
-### 03 — Engineering
+### 02. Engineering Architecture (`EngineeringSection`)
 
 **Carbon Mass. Forged Poise.**
 
-A conceptual material study combining a close-up vehicle image with an abstract carbon-inspired SVG pattern.
+A split editorial and macro assembly study featuring a dedicated close-up studio photograph (`apex_wheel_macro_1797442419267.jpg`) paired with an interactive three-subsystem focus selector and SVG vector reticle:
 
-A scroll-driven reveal transitions between the photographic detail and the vector layer.
+- `01 Carbon Monocoque` — Exposed weave front splitter & intake shroud
+- `02 Forged Ten-Spoke` — Titanium-finish wheel, drilled rotor & crimson caliper
+- `03 Fender Extraction` — Front-quarter aerodynamic pressure outlet
 
-The presentation includes three fictional design concepts:
+Selecting a subsystem shifts camera zoom origin and reticle coordinates with `aria-live="polite"` feedback, while the `Technical Spec Board` action flips the stage in 3D on desktop (or slides/wipes cleanly on mobile) to reveal an abstract vector engineering plate.
 
-- Carbon-Cell Matrix
-- Forged Ten-Spoke
-- Fender Extraction
-
-These are visual concepts, not verified production materials or engineering specifications.
-
-### 04 — Performance
+### 03. Aerodynamic Study (`PerformanceSection`)
 
 **Intent Shaped in Motion**
 
-A panoramic visual presentation with two interactive display modes:
+A wide panoramic wind-tunnel pavilion study (`apex_wind_tunnel_1797442414272.jpg`) with dual interactive visual controls:
 
-- Grand Touring
-- Track Focus
+- **Framing:** `Grand Touring` / `Track Focus`
+- **Studio Lighting:** `Zenith Key` / `Crimson Track` (adjusting overhead key sheen, crimson track glow, and aerodynamic streamline vectors)
 
-The selector changes the presentation's visual state and accompanying description. It does not simulate actual vehicle performance.
+On desktop devices with a fine mouse pointer, moving across the stage reveals a multi-stop **Liquid Cursor** optical inspection lens with directional velocity stretch and illuminated streamline vectors.
 
-### 05 — Final Reveal
+### 04. Night Signature (`FinalRevealSection`)
 
 **Presence in Every Line**
 
-A low-key rear composition emphasizes the vehicle's red light signature.
+A low-key rear three-quarter composition (`apex_rear_signature_1797442414869.jpg`) using a scroll-linked circular spotlight reveal on desktop (`circle(15% -> 120% at 72% 44%)`) and crimson ambient taillight glow, closing with a single `Return to Opening Frame` action.
 
-A single action returns visitors to the opening experience.
+### Cinematic Footer (`CinematicFooter`)
 
-### 06 — Cinematic Footer
+The experience concludes outside `<main>` with a custom animated `APEX` display wordmark.
 
-The experience concludes with a custom animated APEX wordmark.
-
-An SVG wheel inspired by a forged ten-spoke design travels across the screen, revealing the brand signature through a synchronized animation.
-
-The footer finishes with the project description and portfolio credits.
+A rotating ten-spoke forged SVG wheel with a stationary racing-red caliper travels across the stage, wipe-revealing the wordmark before presenting the custom `ApexLogo` lockup and portfolio study credits.
 
 ---
 
@@ -123,67 +121,58 @@ The footer finishes with the project description and portfolio credits.
 
 ### Custom 2D Cinematic Sequence Engine
 
-The hero is built around a single master JPEG image rather than a collection of separate photographs or a real-time 3D model.
+The opening Hero is built around the master studio plate (`apex_r01_master_plate_1795004771040.jpg`), while downstream chapters load dedicated angle-matched studio photographs.
 
 The sequence engine uses:
 
 - `createImageBitmap()` with an `HTMLImageElement` fallback.
-- 18 desktop camera keyframes.
-- 18 independently calibrated mobile camera keyframes.
+- 18 desktop camera keyframes and 18 independently calibrated mobile camera keyframes.
 - Catmull–Rom spline interpolation.
-- Canvas 2D rendering.
-- Progressive offscreen frame preparation.
+- Direct Canvas 2D rendering on scroll (without redundant idle offscreen frame-cache canvases).
 - Device pixel ratio capped at 2.
+- Alpha-feathered Hero tail dissolve (`0.86 -> 1.00`) into the shared backdrop.
 
-Camera properties such as position, zoom, tilt, vignette, and lighting effects are interpolated during scrolling.
+Camera properties such as position, zoom, tilt, vignette, specular sweep, and crimson bloom are interpolated continuously during scrolling.
 
-This approach creates a cinematic visual experience while keeping the underlying asset workflow relatively lightweight.
+### Continuous Studio Atmosphere & 2.5D Corridor
 
-### Scroll-Driven Animation
+`StudioAtmosphere` renders a fixed three-layer lighting rig (zenith softbox, floor horizon bounce, and crimson ambient key) driven continuously across the full scroll range by GSAP ScrollTrigger. Each editorial section sits inside `FlythroughChapter`, applying a subtle desktop 2.5D perspective approach/plateau/exit corridor (and scale-only transitions on mobile).
 
-GSAP and ScrollTrigger coordinate the main cinematic interactions.
+### Scroll-Driven Animation & Interactive Inspection
 
-The project uses:
+GSAP and ScrollTrigger coordinate the cinematic interactions:
 
-- Scroll-synchronized camera movement.
-- Animated SVG contours.
-- Image reveal transitions.
-- Clip-path and mask-based compositions.
-- Editorial text transitions.
-- A one-time animated footer reveal.
+- Scroll-synchronized Hero camera movement and dissolve.
+- Animated SVG design contours (`DesignSection`).
+- Interactive 3-subsystem focus zoom + 3D card flip / mobile directional wipe (`EngineeringSection`).
+- Dual Framing & Studio Lighting modes + desktop fine-pointer Liquid Cursor inspection lens (`PerformanceSection`).
+- Circular spotlight reveal (`FinalRevealSection`) and one-time rotating wheel wordmark reveal (`CinematicFooter`).
 
-Animations are organized within GSAP contexts to support proper cleanup.
+Animations are organized within `gsap.context()` and `gsap.matchMedia()` for responsive calibration and clean teardown.
 
 ### Responsive Art Direction
 
-The experience is not simply a desktop layout scaled down for mobile.
-
 Different visual decisions are applied depending on viewport size:
 
-- Independent hero camera keyframes.
-- Different scroll distances and scrub values.
-- Mobile-specific image framing.
-- Repositioned interactive controls.
-- Adapted reveal directions.
-- Responsive footer animation dimensions.
+- Independent hero camera keyframes and vertical scroll tracks.
+- Desktop-tuned `24:10` / `21:9` panoramic apertures vs mobile `16:9` / `16:10` framing.
+- Desktop 3D flip vs mobile directional clip-wipe for the engineering spec board.
+- Desktop-only fine-pointer Liquid Cursor inspection (`(any-hover: hover) and (any-pointer: fine)`).
+- Responsive footer wheel sizing and travel metrics.
 
 ### Reduced Motion Support
 
-The project respects the `prefers-reduced-motion` media preference.
+The project respects the `prefers-reduced-motion` media preference:
 
-When reduced motion is enabled:
-
-- The hero displays a static opening frame.
-- Scroll-pinned cinematic movement is disabled.
-- Animated sections display their completed visual states.
-- The footer displays its completed wordmark without the moving wheel.
+- The hero displays a static opening frame without scroll pinning.
+- Scroll-driven chapters render immediately in their completed, readable states.
+- Subsystem and lighting transitions remove animated delays (`transition-none`).
+- The footer displays its completed `APEX` wordmark without the crossing wheel.
 - Programmatic scrolling uses automatic behavior.
 
-### Optimized Master Image Loading
+### Optimized Asset Loading
 
-The master image is imported statically through Vite.
-
-This allows the production build to generate a hashed asset URL shared by the HTML preload and the JavaScript runtime reference, avoiding the duplicate image download caused by separate asset paths.
+All five studio plates are imported statically through Vite in `src/data/sequenceConfig.ts`, and `index.html` preloads the Hero master plate so production builds resolve hashed asset URLs cleanly without duplicate fetches.
 
 ---
 
@@ -216,6 +205,8 @@ This allows the production build to generate a hashed asset URL shared by the HT
 ├── tsconfig.json
 ├── vite.config.ts
 ├── .env.example
+├── public/
+│   └── favicon.svg
 │
 └── src/
     ├── main.tsx
@@ -224,7 +215,11 @@ This allows the production build to generate a hashed asset URL shared by the HT
     │
     ├── assets/
     │   └── images/
-    │       └── apex_r01_master_plate_1795004771040.jpg
+    │       ├── apex_r01_master_plate_1795004771040.jpg
+    │       ├── apex_side_profile_1797442412941.jpg
+    │       ├── apex_wheel_macro_1797442419267.jpg
+    │       ├── apex_wind_tunnel_1797442414272.jpg
+    │       └── apex_rear_signature_1797442414869.jpg
     │
     ├── data/
     │   └── sequenceConfig.ts
@@ -233,7 +228,10 @@ This allows the production build to generate a hashed asset URL shared by the HT
     │   └── sequenceEngine.ts
     │
     └── components/
+        ├── ApexLogo.tsx
         ├── TopBar.tsx
+        ├── StudioAtmosphere.tsx
+        ├── FlythroughChapter.tsx
         ├── CinematicHero.tsx
         ├── DesignSection.tsx
         ├── EngineeringSection.tsx
@@ -246,18 +244,21 @@ This allows the production build to generate a hashed asset URL shared by the HT
 
 | File | Responsibility |
 |---|---|
-| `src/App.tsx` | Composes the complete page and its sections |
+| `src/App.tsx` | Composes `<StudioAtmosphere />`, `<TopBar />`, `<main id="main-content">`, chapters, and `<CinematicFooter />` |
 | `src/main.tsx` | React application entry point |
-| `src/index.css` | Global styles, Tailwind configuration, and motion fallback |
-| `src/data/sequenceConfig.ts` | Master image import and desktop/mobile camera keyframes |
-| `src/lib/sequenceEngine.ts` | Camera interpolation, Canvas rendering, and progressive frame preparation |
-| `src/components/TopBar.tsx` | Fixed navigation and responsive mobile menu |
-| `src/components/CinematicHero.tsx` | Main cinematic camera sequence |
-| `src/components/DesignSection.tsx` | Animated design-line presentation |
-| `src/components/EngineeringSection.tsx` | Conceptual material reveal |
-| `src/components/PerformanceSection.tsx` | Interactive visual modes |
-| `src/components/FinalRevealSection.tsx` | Final vehicle composition |
-| `src/components/CinematicFooter.tsx` | Animated brand signature and credits |
+| `src/index.css` | Global theme tokens, Tailwind configuration, layout shells, and reduced-motion rules |
+| `src/data/sequenceConfig.ts` | Studio image imports and desktop/mobile camera keyframes |
+| `src/lib/sequenceEngine.ts` | Camera spline interpolation, Canvas 2D rendering, and image bitmap loader |
+| `src/components/ApexLogo.tsx` | Custom geometric vector brand mark, wordmark, and favicon variant |
+| `src/components/TopBar.tsx` | Frosted-glass desktop bar, scroll-tracked active state, and mobile menu drawer |
+| `src/components/StudioAtmosphere.tsx` | Fixed scroll-linked 3-layer studio lighting rig |
+| `src/components/FlythroughChapter.tsx` | Responsive 2.5D depth corridor wrapper for editorial chapters |
+| `src/components/CinematicHero.tsx` | Pinned scroll-driven Canvas 2D opening sequence |
+| `src/components/DesignSection.tsx` | Side-profile proportion study with interactive SVG contour lines |
+| `src/components/EngineeringSection.tsx` | Macro subsystem focus selector and 3D-flipping technical spec board |
+| `src/components/PerformanceSection.tsx` | Wind-tunnel framing/lighting selector and desktop Liquid Cursor inspection |
+| `src/components/FinalRevealSection.tsx` | Low-key rear-quarter spotlight reveal and return-to-top control |
+| `src/components/CinematicFooter.tsx` | Rotating forged-wheel wordmark wipe and portfolio credits |
 
 ---
 
@@ -345,15 +346,16 @@ tsc --noEmit
 
 Accessibility considerations implemented in the project include:
 
-- Semantic page landmarks and section headings.
-- Accessible labels for interactive controls.
-- `aria-expanded` and `aria-controls` for the mobile navigation.
-- `aria-current` for active navigation links.
-- `aria-pressed` for performance mode selection.
-- Keyboard support for the mobile menu, including Escape to close.
-- Visible keyboard focus states.
+- Semantic page landmarks (`<header>`, single `<main id="main-content">`, `<section>`, and `<footer>`) with linked headings.
+- WCAG AA contrast-calibrated muted text tokens (`#B4BAC5` and `#9CA3AF` over `#050507`).
+- Accessible labels and `aria-live="polite"` status readouts for subsystem and wind-tunnel selectors.
+- `aria-expanded` and `aria-controls` for the mobile navigation drawer.
+- `aria-current="location"` for active navigation links.
+- `aria-pressed` for subsystem, framing, lighting, and spec-board toggle controls.
+- Keyboard support for the mobile menu, including `Escape` to close and focus return.
+- Visible keyboard focus outlines (`#D91E2A`).
 - Minimum 44px touch targets for primary interactive controls.
-- Reduced-motion alternatives.
+- Full `prefers-reduced-motion` static fallbacks.
 
 These implementations are part of the source code; comprehensive assistive-technology testing has not been claimed.
 
@@ -366,11 +368,11 @@ APEX is a frontend portfolio concept, not a production automotive platform.
 - The APEX R-01 is entirely fictional.
 - All vehicle design and material descriptions are conceptual.
 - No verified performance figures, engineering specifications, or production claims are provided.
-- The cinematic experience uses 2D image manipulation, not real-time 3D.
+- The cinematic experience uses 2D canvas and photographic/SVG composition, not real-time 3D.
 - No Three.js, WebGL, or custom real-time shaders are used.
 - There is no backend, database, authentication, or user account system.
 - There are no live Gemini API integrations or AI-powered features.
-- The performance selector is a visual interaction, not a physical simulation.
+- The framing, lighting, and subsystem selectors are visual inspections, not physical simulations.
 - The interface content is currently available in English only.
 - Google Fonts are loaded from an external service.
 
@@ -380,13 +382,11 @@ The project is intended to demonstrate frontend development, visual storytelling
 
 ## Project Status
 
-**Completed — Portfolio Concept**
+**Updated — Atelier Sculptural Multi-Angle Redesign**
 
-The main experience, responsive layouts, cinematic sections, navigation, and footer have been implemented and visually reviewed on a mobile device.
+The multi-angle studio experience, frosted-glass header, continuous studio lighting rig, interactive engineering and wind-tunnel chapters, `Exterior Proportion` desktop layout fix, and custom `ApexLogo` branding have been implemented.
 
-Technical validation has included TypeScript checks and production builds.
-
-Automated browser-based testing and comprehensive accessibility testing have not been performed.
+Technical validation includes passing TypeScript type checking (`tsc --noEmit`) and production bundling (`vite build`). Automated headless browser testing and comprehensive assistive-technology testing have not been run in this build environment.
 
 ---
 
